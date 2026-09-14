@@ -196,13 +196,20 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: calc(env(safe-area-inset-top, 12px) + 8px) 12px calc(env(safe-area-inset-bottom, 12px) + 10px) 12px;
+      /* iPhone Dinamik Ada / Çentik boşluğunu güvenli şekilde aşağı iter */
+      padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+      padding-left: 10px;
+      padding-right: 10px;
+      box-sizing: border-box;
     }
 
     .hud-top-bar {
       display: flex;
       flex-direction: column;
       gap: 6px;
+      width: 100%;
+      pointer-events: auto;
     }
 
     .hud-top {
@@ -210,7 +217,26 @@
       justify-content: space-between;
       align-items: center;
       gap: 6px;
+      width: 100%;
     }
+
+    /* Üstteki 3 kartın (Para, Hava, Ürün) ekrana sığması, taşmaması ve sıkışmaması için */
+    .hud-top > div,
+    .money-pill,
+    .weather-badge {
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      font-size: 11px !important;
+      padding: 6px 4px !important;
+      text-align: center !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      display: flex !important;
+      justify-content: center !important;
+      align-items: center !important;
+    }
+
     /* TÜM HUD ELEMANLARINA 0.8s YUMUŞAK GEÇİŞ */
     .money-pill,
     .weather-badge,
@@ -1762,10 +1788,25 @@ window.handleAuthSubmit = handleAuthSubmit;
 
     function getContainerAspect() { return wrapper.clientWidth / wrapper.clientHeight; }
 
-    const d = 16;
-    const camera = new THREE.OrthographicCamera(-d * getContainerAspect(), d * getContainerAspect(), d, -d, 1, 1000);
-    const STREET_CAM_POS = { x: 20, y: 22, z: 20 };
-    const STREET_LOOK_AT = { x: 0, y: 2, z: 0 };
+    // Mobilde dikey ekranda kadrajı genişletmek için dinamik 'd' katsayısı
+    function getFrustumSize() {
+      const aspect = getContainerAspect();
+      // Ekran dikeyse (mobil), frustum'u büyüterek (21.5) tüm cadde ve lambaları kadraja al
+      return aspect < 0.8 ? 21.5 : 16;
+    }
+
+    let currentD = getFrustumSize();
+    const camera = new THREE.OrthographicCamera(
+      -currentD * getContainerAspect(), 
+      currentD * getContainerAspect(), 
+      currentD, 
+      -currentD, 
+      1, 
+      1000
+    );
+    // Kamerayı hafifçe yukarı ve sola kaydırarak dükkanı ve yolu mükemmel ortala
+    const STREET_CAM_POS = { x: 21, y: 23, z: 21 };
+    const STREET_LOOK_AT = { x: 1.5, y: 1.5, z: 2.0 };
     camera.position.set(STREET_CAM_POS.x, STREET_CAM_POS.y, STREET_CAM_POS.z);
     camera.lookAt(STREET_LOOK_AT.x, STREET_LOOK_AT.y, STREET_LOOK_AT.z);
 
@@ -1792,7 +1833,7 @@ window.handleAuthSubmit = handleAuthSubmit;
 
     var normalWorldObjects = [];
     const groundMat = new THREE.MeshLambertMaterial({ color: 0x86efac });
-    const ground = new THREE.Mesh(new THREE.BoxGeometry(50, 2, 50), groundMat);
+    const ground = new THREE.Mesh(new THREE.BoxGeometry(80, 2, 80), groundMat);
     ground.position.y = -1;
     ground.receiveShadow = true;
     scene.add(ground);
@@ -1860,6 +1901,16 @@ window.handleAuthSubmit = handleAuthSubmit;
     createPine(11, -11);
     createOak(14, -10, 1.4);
     createPine(17, -12);
+    // Üst ufuk çizgisini ve sağ/sol boşlukları tamamen kapatan ek ağaçlar
+    createPine(-22, -15);
+    createOak(-19, -14, 1.4);
+    createPine(-15, -16);
+    createOak(-8, -15, 1.5);
+    createPine(0, -16);
+    createOak(6, -15, 1.4);
+    createPine(15, -16);
+    createOak(20, -14, 1.3);
+    createPine(24, -13);
 
     // PASTANENİN YANLARI VE ORTA DERİNLİK
     createPine(-12, -5);
@@ -5115,14 +5166,22 @@ window.handleAuthSubmit = handleAuthSubmit;
     function handleResize() {
       const width = wrapper.clientWidth;
       const height = wrapper.clientHeight;
-      camera.left = -d * (width / height);
-      camera.right = d * (width / height);
-      camera.top = d;
-      camera.bottom = -d;
+      const aspect = width / height;
+      
+      currentD = aspect < 0.8 ? 21.5 : 16;
+
+      camera.left = -currentD * aspect;
+      camera.right = currentD * aspect;
+      camera.top = currentD;
+      camera.bottom = -currentD;
       camera.updateProjectionMatrix();
+
       renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     }
     window.addEventListener('resize', handleResize);
+    window.addEventListener('orientationchange', handleResize);
+    handleResize(); // İlk yüklemede boyutları ve frustum'u doğrula
 
     scene.traverse(object => {
       if (!object.isMesh) return;
