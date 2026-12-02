@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Bakery Tycoon Mobile 3D</title>
+  <title>Pastane İmparatorluğu · Bakery Tycoon</title>
+  <link rel="stylesheet" href="css/progression.css">
   <style>
     * {
       margin: 0;
@@ -196,11 +197,11 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      /* iPhone Dinamik Ada / Çentik boşluğunu güvenli şekilde aşağı iter */
-      padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
-      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
-      padding-left: 10px;
-      padding-right: 10px;
+      /* env okunamazsa en az 44px (iPhone standart çentik boyu) boşluk bırakır */
+      padding-top: max(env(safe-area-inset-top, 0px) + 8px, 48px);
+      padding-bottom: max(env(safe-area-inset-bottom, 0px) + 10px, 20px);
+      padding-left: 8px;
+      padding-right: 8px;
       box-sizing: border-box;
     }
 
@@ -216,18 +217,21 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       width: 100%;
     }
 
-    /* Üstteki 3 kartın (Para, Hava, Ürün) ekrana sığması, taşmaması ve sıkışmaması için */
+    /* Üstteki 3 kart: Yazı boyutunu ekran genişliğine göre esnetir, padding'i kısar */
     .hud-top > div,
     .money-pill,
     .weather-badge {
       flex: 1 1 0 !important;
       min-width: 0 !important;
-      font-size: 11px !important;
-      padding: 6px 4px !important;
+      height: 38px !important;
+      padding: 2px 4px !important;
+      font-size: clamp(9px, 2.5vw, 11px) !important;
+      font-weight: 700 !important;
+      letter-spacing: -0.3px !important;
       text-align: center !important;
       white-space: nowrap !important;
       overflow: hidden !important;
@@ -235,6 +239,15 @@
       display: flex !important;
       justify-content: center !important;
       align-items: center !important;
+      gap: 4px !important;
+    }
+
+    /* Kartların içindeki metin etiketlerinin küçülüp sığmasını garantiye al */
+    .hud-top > div * {
+      font-size: inherit !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
     }
 
     /* TÜM HUD ELEMANLARINA 0.8s YUMUŞAK GEÇİŞ */
@@ -272,21 +285,13 @@
 
     .money-pill {
       pointer-events: auto;
-      background: rgba(255, 255, 255, 0.95);
-      padding: 8px 14px;
       border-radius: 20px;
       font-weight: 900;
-      font-size: 15px;
-      color: #0f172a;
       box-shadow: 0 4px 15px rgba(0,0,0,0.15);
-      display: flex;
-      align-items: center;
-      gap: 6px;
       border: 1.5px solid #e2e8f0;
-      transition: transform 0.1s ease;
       cursor: pointer;
     }
-    .money-pill:active { transform: scale(0.96); }
+    .money-pill:active, .weather-badge:active, .product-badge:active { transform: scale(0.96); }
 
     .weather-badge {
       pointer-events: auto;
@@ -471,10 +476,10 @@
       position: relative;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 14px;
       min-height: 66px;
       margin-top: 8px;
-      padding: 9px;
+      padding: 9px 12px 9px 16px;
       border: 1px solid rgba(255,255,255,0.12);
       border-radius: 12px;
       background: #1e293b;
@@ -484,15 +489,34 @@
     .stage-card.current { border-color: #10b981; box-shadow: inset 3px 0 #10b981; }
     .stage-card.locked { opacity: 0.64; }
     .stage-card.locked::after {
-      content: '🔒 KİLİTLİ';
+      content: 'KİLİTLİ';
       position: absolute;
-      right: 8px;
-      top: 8px;
+      right: 10px;
+      top: 10px;
       color: #94a3b8;
       font-size: 9px;
       font-weight: 900;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding-left: 14px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f59e0b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='11' width='18' height='11' rx='2' ry='2' fill='rgba(245,158,11,0.15)'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3Ccircle cx='12' cy='16' r='1' fill='%23f59e0b'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: left center;
+      background-size: 11px 11px;
     }
-    .stage-icon { width: 36px; font-size: 25px; text-align: center; filter: saturate(0.85); display: flex; align-items: center; justify-content: center; }
+    .stage-icon { 
+      width: 36px; 
+      font-size: 25px; 
+      text-align: center; 
+      filter: saturate(0.85); 
+      display: flex; 
+      align-items: center; 
+      justify-content: center;
+      margin-left: 6px;
+      flex-shrink: 0;
+    }
     .stage-card h4 { color: #fff; font-size: 11px; margin-bottom: 3px; }
     .stage-card p { color: #94a3b8; font-size: 9px; line-height: 1.3; }
     .stage-current-badge { color: #34d399; font-size: 9px; font-weight: 900; }
@@ -693,11 +717,12 @@
     }
   </style>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/gsap.min.js"></script>
+  <!-- Firebase SDK (v9 compat: Çekirdek, Auth ve Realtime Database) -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 </head>
 <body>
 
@@ -719,6 +744,7 @@
         <span id="forgot-password" class="cts-link" onclick="resetAuthPassword()">Şifremi Unuttum?</span>
         <button id="auth-submit" class="cts-primary" type="submit">GİRİŞ YAP</button>
         <button id="auth-mode-toggle" class="cts-secondary" type="button" onclick="toggleAuthMode()">YENİ HESAP OLUŞTUR</button>
+        <button id="auth-guest" class="cts-secondary" type="button" onclick="startGuestGame()">MİSAFİR OLARAK OYNA</button>
         <div id="auth-message" role="status"></div>
       </form>
     </div>
@@ -728,11 +754,13 @@
     <div id="ui-layer">
       <div class="hud-top-bar">
         <div class="hud-top">
-          <div id="money-pill" class="money-pill" onclick="openStageModal(event)" title="Aşamaları görüntüle">
+          <!-- 1. PARA: Finans Modalı açar -->
+          <div id="money-pill" class="money-pill" onclick="openFinanceModal(event)" title="Finans Raporu" style="cursor:pointer; pointer-events:auto;">
             <svg viewBox="0 0 24 24" fill="#f59e0b" style="width:18px; height:18px;"><path d="M19 6H5c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 10H5V8h14v8z"/></svg>
             <span id="money-display">$3.00K</span>
           </div>
 
+          <!-- 2. HAVA DURUMU -->
           <div id="weather-display" class="weather-badge">
             <span id="weather-icon" style="display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px;">
               <svg viewBox="0 0 24 24" fill="#fbbf24" style="width:15px; height:15px;"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="#fbbf24" stroke-width="2"/></svg>
@@ -740,10 +768,12 @@
             <span id="weather-text">Güneşli</span>
           </div>
 
-          <div id="theme-product-display" class="weather-badge" style="color:#fef08a; border-color:rgba(254,240,138,0.35);">
+          <!-- 3. MAHALLE EKMEĞİ: Pastane Aşamalarını açar -->
+          <div id="theme-product-display" class="weather-badge" onclick="openStageModal(event)" title="Aşamaları görüntüle" style="color:#fef08a; border-color:rgba(254,240,138,0.35); cursor:pointer; pointer-events:auto;">
             <span id="theme-product-icon" class="emoji-icon" style="margin-right:4px;"><svg viewBox="0 0 24 24" fill="none"><path d="M4 14C3 13 3 10 5 8C8 5 16 5 19 8C21 10 21 13 20 14C19 16 16 17 12 17C8 17 5 16 4 14Z" fill="#F59E0B"/><path d="M8 8.5L10 13M12 7.5L13.5 13M16 8.5L15 13" stroke="#D97706" stroke-width="1.6" stroke-linecap="round"/></svg></span><span id="theme-product-text">Mahalle Ekmeği</span>
           </div>
 
+          <!-- 4. SOKAĞA DÖN: Kendi fonksiyonu (zoomToStreet) çalışır -->
           <button id="btn-back-street" class="back-btn" onclick="zoomToStreet()">← SOKAĞA DÖN</button>
         </div>
 
@@ -980,6 +1010,7 @@
     <!-- MAĞAZA MODALI -->
 <div id="shop-modal" class="game-modal" onclick="closeShopModal()">
   <div class="game-modal-card custom-scroll" style="max-height:84vh; overflow-y:auto; border-color:#ec4899;" onclick="event.stopPropagation()">
+    <p id="shop-payment-status" role="status" style="color:#fbbf24;font-size:12px;line-height:1.5;margin-bottom:12px">Mağaza yakında. Bu sürümde gerçek para ile satın alma kullanılamıyor.</p>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
       <h3 style="color:#ec4899; font-size:16px; font-weight:900;">🧁 PASTANE BUTİK MAĞAZASI</h3>
       <button onclick="closeShopModal()" style="background:none; border:none; color:#94a3b8; font-size:16px; cursor:pointer;">✕</button>
@@ -1130,7 +1161,111 @@
 
   </div> <!-- game-modal-card kapanışı -->
 </div> <!-- shop-modal kapanışı -->
+<!-- FİNANS & GELİR TABLOSU MODALI -->
+<div id="finance-modal" class="game-modal" onclick="closeFinanceModal()">
+  <div class="game-modal-card" onclick="event.stopPropagation()">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="display:flex; align-items:center; gap:8px; color:#00f2fe; font-size:15px; font-weight:900; text-shadow:0 0 10px rgba(0,242,254,0.4); margin:0;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="filter: drop-shadow(0 0 4px #00f2fe); flex-shrink:0;">
+          <circle cx="12" cy="12" r="10" stroke="#00f2fe" stroke-width="2"/>
+          <path d="M12 6V18M15 9.5C15 8.1 13.7 7 12 7C10.3 7 9 8.1 9 9.5C9 10.9 10.3 12 12 12C13.7 12 15 13.1 15 14.5C15 15.9 13.7 17 12 17C10.3 17 9 15.9 9 14.5" stroke="#00f2fe" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        FİNANS VE GELİR TABLOSU
+      </h3>
+      <button onclick="closeFinanceModal()" style="background:none; border:none; color:#94a3b8; font-size:16px; cursor:pointer;">✕</button>
+    </div>
 
+    <!-- Özet Kartları -->
+    <div style="display:flex; gap:8px; margin-bottom:12px;">
+      <div style="flex:1; background:rgba(255,255,255,0.05); border-radius:10px; padding:8px; text-align:center;">
+        <div style="font-size:10px; color:#94a3b8; font-weight:700;">TOPLAM GELİR</div>
+        <div id="fin-income" style="font-size:13px; color:#4ade80; font-weight:800; margin-top:2px;">+$0.00</div>
+      </div>
+      <div style="flex:1; background:rgba(255,255,255,0.05); border-radius:10px; padding:8px; text-align:center;">
+        <div style="font-size:10px; color:#94a3b8; font-weight:700;">TOPLAM GİDER</div>
+        <div id="fin-expense" style="font-size:13px; color:#f87171; font-weight:800; margin-top:2px;">-$0.00</div>
+      </div>
+    </div>
+
+    <!-- Kalem Kalem Döküm (Özgün Vektörel İkonlar) -->
+    <div style="display:flex; flex-direction:column; gap:8px; background:rgba(0,0,0,0.25); padding:10px; border-radius:10px; margin-bottom:12px;">
+      
+      <div class="stat-row" style="margin:0; display:flex; align-items:center; justify-content:space-between;">
+        <span style="display:flex; align-items:center; gap:6px;">
+          <!-- Ekmek / Satış İkonu -->
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path d="M4 11C4 7.5 7.5 5 12 5C16.5 5 20 7.5 20 11C20 14.5 18 17 12 17C6 17 4 14.5 4 11Z" fill="#f59e0b"/>
+            <path d="M8 9L10 13M14 9L16 13" stroke="#78350f" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          Müşteri Satışları:
+        </span>
+        <span id="fin-sales" class="stat-val" style="color:#4ade80;">$0.00</span>
+      </div>
+
+      <div class="stat-row" style="margin:0; display:flex; align-items:center; justify-content:space-between;">
+        <span style="display:flex; align-items:center; gap:6px;">
+          <!-- Kurye / Hız İkonu -->
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path d="M5 17C6.65685 17 8 15.6569 8 14C8 12.3431 6.65685 11 5 11C3.34315 11 2 12.3431 2 14C2 15.6569 3.34315 17 5 17Z" stroke="#38bdf8" stroke-width="1.8"/>
+            <path d="M19 17C20.6569 17 22 15.6569 22 14C22 12.3431 20.6569 11 19 11C17.3431 11 16 12.3431 16 14C16 15.6569 17.3431 17 19 17Z" stroke="#38bdf8" stroke-width="1.8"/>
+            <path d="M8 14H13L16 9H11" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>
+            <rect x="7" y="6" width="4" height="4" rx="1" fill="#facc15"/>
+          </svg>
+          Kurye Teslimatları:
+        </span>
+        <span id="fin-delivery" class="stat-val" style="color:#4ade80;">$0.00</span>
+      </div>
+
+      <div class="stat-row" style="margin:0; display:flex; align-items:center; justify-content:space-between;">
+        <span style="display:flex; align-items:center; gap:6px;">
+          <!-- Bonus / Balon İkonu -->
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2C8.134 2 5 5.134 5 9C5 13.5 12 20 12 20C12 20 19 13.5 19 9C19 5.134 15.866 2 12 2Z" fill="#ec4899"/>
+            <path d="M12 20V23" stroke="#cbd5e1" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          Balon & Bonuslar:
+        </span>
+        <span id="fin-bonus" class="stat-val" style="color:#4ade80;">$0.00</span>
+      </div>
+
+      <div class="stat-row" style="margin:0; display:flex; align-items:center; justify-content:space-between; border-top:1px dashed #334155; padding-top:6px;">
+        <span style="display:flex; align-items:center; gap:6px;">
+          <!-- Çark / Geliştirme İkonu -->
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path d="M12 15C13.6569 15 15 13.6569 15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15Z" stroke="#94a3b8" stroke-width="1.8"/>
+            <path d="M19.4 15A1.65 1.65 0 0 0 20 16.5L20.2 17.5A2 2 0 0 1 18.2 20H16.8A1.65 1.65 0 0 0 15.4 19.4A1.65 1.65 0 0 0 14 20.6V21.8A2 2 0 0 1 12 24A2 2 0 0 1 10 21.8V20.6A1.65 1.65 0 0 0 8.6 19.4A1.65 1.65 0 0 0 7.2 20H5.8A2 2 0 0 1 3.8 17.5L4 16.5A1.65 1.65 0 0 0 4.6 15" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          Yükseltme Gideri:
+        </span>
+        <span id="fin-upgrades" class="stat-val" style="color:#f87171;">$0.00</span>
+      </div>
+
+      <div class="stat-row" style="margin:0; display:flex; align-items:center; justify-content:space-between;">
+        <span style="display:flex; align-items:center; gap:6px;">
+          <!-- Bina / Aşama İkonu -->
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path d="M3 21H21" stroke="#00f2fe" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M5 21V7L13 3V21" stroke="#00f2fe" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M19 21V11L13 7" stroke="#00f2fe" stroke-width="1.8" stroke-linejoin="round"/>
+            <rect x="8" y="8" width="2" height="2" fill="#00f2fe"/>
+            <rect x="8" y="13" width="2" height="2" fill="#00f2fe"/>
+          </svg>
+          Aşama & Tema Gideri:
+        </span>
+        <span id="fin-tiercosts" class="stat-val" style="color:#f87171;">$0.00</span>
+      </div>
+
+    </div>
+
+    <!-- Net Kâr -->
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:rgba(0,242,254,0.08); border:1px solid rgba(0,242,254,0.3); border-radius:10px; margin-bottom:12px;">
+      <span style="font-size:11px; font-weight:800; color:#cbd5e1;">NET İŞLETME KÂRI:</span>
+      <span id="fin-net" style="font-size:13px; font-weight:900; color:#00f2fe;">$0.00</span>
+    </div>
+
+    <button onclick="closeFinanceModal()" style="width:100%; padding:10px; border:none; border-radius:10px; background:#00f2fe; color:#000; font-weight:bold; cursor:pointer;">KAPAT</button>
+  </div>
+</div>
     <!-- İSTATİSTİK MODALI -->
 <div id="stats-modal" class="game-modal" onclick="closeStatsModal()">
   <div class="game-modal-card" onclick="event.stopPropagation()">
@@ -1187,7 +1322,32 @@
     </div>
   </div>
 
+  <script src="js/session.js"></script>
+  <script src="js/progression.js"></script>
   <script>
+    // --- FIREBASE MERKEZİ HESAP VE BULUT KAYIT SİSTEMİ ---
+const firebaseConfig = {
+  apiKey: "AIzaSyDBoPk43LcT9qPtZkXXpyrfRpdJmWDnvrA",
+  authDomain: "cts-tycoon.firebaseapp.com",
+  databaseURL: "https://cts-tycoon-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "cts-tycoon",
+  storageBucket: "cts-tycoon.firebasestorage.app",
+  messagingSenderId: "4333586201",
+  appId: "1:4333586201:web:8535dcd2345ec8ae272788"
+};
+
+let auth = null;
+let db = null;
+try {
+  if (window.firebase) {
+    if (!firebase.apps.length) firebase.initializeApp(window.PASTANE_FIREBASE_CONFIG || firebaseConfig);
+    auth = firebase.auth();
+    db = firebase.database();
+  }
+} catch (error) {
+  console.warn('Bulut bağlantısı kullanılamıyor; yerel oyun kullanılabilir.', error);
+}
+
     const GAME_SVGS = {
       bread: `<svg viewBox="0 0 24 24" fill="none"><path d="M4 14C3 13 3 10 5 8C8 5 16 5 19 8C21 10 21 13 20 14C19 16 16 17 12 17C8 17 5 16 4 14Z" fill="#F59E0B"/><path d="M8 8.5L10 13M12 7.5L13.5 13M16 8.5L15 13" stroke="#D97706" stroke-width="1.6" stroke-linecap="round"/></svg>`,
       croissant: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 4C8 4 4.5 7 3.5 10C2.5 13 4 16 5.5 17C6.5 17.5 7.5 16.5 8 15C9 12 10.5 10.5 12 10.5C13.5 10.5 15 12 16 15C16.5 16.5 17.5 17.5 18.5 17C20 16 21.5 13 20.5 10C19.5 7 16 4 12 4Z" fill="#FBBF24" stroke="#D97706" stroke-width="1.5"/></svg>`,
@@ -1231,11 +1391,35 @@
     function readStoredJson(key, fallback) {
       try {
         const value = localStorage.getItem(key);
-        return value ? JSON.parse(value) : fallback;
+        const parsed = value ? JSON.parse(value) : fallback;
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : fallback;
       } catch (error) {
         return fallback;
       }
     }
+
+    function readStoredValue(key) {
+      try { return localStorage.getItem(key); } catch (error) { return null; }
+    }
+
+    function writeStoredValue(key, value) {
+      try { localStorage.setItem(key, value); return true; }
+      catch (error) { setFirebaseStatus('Yerel kayıt kullanılamıyor', '#fbbf24'); return false; }
+    }
+
+    function finiteNumber(value, fallback, min = 0, max = 1e300) {
+      const parsed = Number(value);
+      return value !== null && value !== '' && Number.isFinite(parsed) ? Math.min(max, Math.max(min, parsed)) : fallback;
+    }
+
+    let activeSaveScope = 'guest';
+    let gameSessionReady = false;
+    let sessionGeneration = 0;
+    let firebaseSyncPromise = null;
+    let syncingUid = null;
+    let currentSaveTime = 0;
+    function isGameActive() { return gameSessionReady && !document.hidden; }
+    window.isGameActive = isGameActive;
 
     const FIREBASE_CONFIG = window.PASTANE_FIREBASE_CONFIG || {
       apiKey: 'AIzaSyDBoPk43LcT9qPtZkXXpyrfRpdJmWDnvrA',
@@ -1255,8 +1439,10 @@
     let settings = { sfx: true, bgm: false, vibration: true, ...readStoredJson('bt_settings', {}) };
 
     function getAudioContext() {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const AudioClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioClass) return null;
+      if (!audioCtx) audioCtx = new AudioClass();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       return audioCtx;
     }
     window.addEventListener('pointerdown', () => { getAudioContext(); }, { once: true });
@@ -1354,7 +1540,8 @@
       if (settings[key]) el.classList.add('active');
       else el.classList.remove('active');
       if (key === 'bgm') toggleBgm(settings.bgm);
-      localStorage.setItem('bt_settings', JSON.stringify(settings));
+      if (key === 'sfx') updateAmbientWeatherAudio(currentWeatherState.id);
+      saveGameToCloud();
       queueFirebaseSave();
       playSound('puff');
     }
@@ -1366,22 +1553,21 @@
     const STARTING_MONEY = 3000;
     const INCOME_MULTIPLIER = 0.25;
     const UPGRADE_COST_MULTIPLIER = 3;
-    const storedMoney = localStorage.getItem('bt_money');
-    let playerMoney = storedMoney === null ? STARTING_MONEY : Math.max(0, parseFloat(storedMoney) || 0);
-    let currentTier = Math.min(10, Math.max(1, parseInt(localStorage.getItem('bt_tier'), 10) || 1));
-    let bakeryName = localStorage.getItem('bt_bakery_name') || "PATISSERIE";
-    let isVip = localStorage.getItem('bt_is_vip') === 'true';
-    let deliveryBoostPurchased = localStorage.getItem('bt_delivery_boost') === 'true';
-    let bakeryColor = parseInt(localStorage.getItem('bt_bakery_color'), 16) || 0xfef08a;
-    let chefCostume = parseInt(localStorage.getItem('bt_chef_costume'), 16) || 0xffffff;
-    let themeFlag = localStorage.getItem('bt_theme_flag') || 'TR';
+    let playerMoney = STARTING_MONEY;
+    let currentTier = 1;
+    let bakeryName = 'PATISSERIE';
+    let isVip = false;
+    let deliveryBoostPurchased = false;
+    let bakeryColor = 0xfef08a;
+    let chefCostume = 0xffffff;
+    let themeFlag = 'TR';
 
-    let stats = readStoredJson('bt_stats', {
+    let stats = {
       totalMoneyEarned: 0,
       customersServed: 0,
       breadsBaked: 0,
       deliveriesDone: 0
-    });
+    };
 
     const defaultUpgrades = {
       oven: { level: 1, cost: 120 },
@@ -1401,7 +1587,7 @@
       tier9: { unlocked: false, cost: 1500000000000 },
       tier10: { unlocked: false, cost: 15000000000000 }
     };
-    const storedUpgrades = readStoredJson('bt_upgrades', {});
+    const storedUpgrades = {};
     let upgrades = Object.fromEntries(Object.entries(defaultUpgrades).map(([key, defaults]) => [
       key,
       { ...defaults, ...(storedUpgrades[key] || {}) }
@@ -1456,8 +1642,8 @@
     function formatMoney(value, decimals = 2) {
       const absolute = Math.abs(value);
       const suffixes = [
-        [1e18, 'Qa'],
-        [1e15, 'Qi'],
+        [1e18, 'Qi'],
+        [1e15, 'Qa'],
         [1e12, 'T'],
         [1e9, 'B'],
         [1e6, 'M'],
@@ -1473,289 +1659,21 @@
     function getUpgradeCost(item) {
       return Math.ceil(Number(item.cost) * UPGRADE_COST_MULTIPLIER);
     }
+    function getPassiveIncomePerSecond() {
+      let base = upgrades.oven.level * 0.15;
+      if (upgrades.croissant.unlocked) base += 0.5;
+      if (upgrades.chocolate.unlocked) base += 1.2;
+      if (upgrades.dubaicake.unlocked) base += 2.5;
+      if (upgrades.apprentice.unlocked) base += 0.7;
+      return base / 1.5 * getTierMultiplier() * getThemeIncomeMultiplier() * INCOME_MULTIPLIER * (isVip ? 1.5 : 1);
+    }
 const userPurchases = {
       no_ads_permanent: false,
       auto_courier_license: false,
       offline_vault_24h: false,
       endless_aroma_boost: false
     };
-    function saveGameToCloud() {
-      localStorage.setItem('bt_money', playerMoney);
-      localStorage.setItem('bt_tier', currentTier);
-      localStorage.setItem('bt_upgrades', JSON.stringify(upgrades));
-      localStorage.setItem('bt_bakery_name', bakeryName);
-      localStorage.setItem('bt_stats', JSON.stringify(stats));
-      localStorage.setItem('bt_is_vip', isVip);
-      localStorage.setItem('bt_settings', JSON.stringify(settings));
-      localStorage.setItem('bt_delivery_boost', deliveryBoostPurchased);
-      localStorage.setItem('bt_bakery_color', bakeryColor.toString(16));
-      localStorage.setItem('bt_chef_costume', chefCostume.toString(16));
-      localStorage.setItem('bt_theme_flag', themeFlag);
-      queueFirebaseSave();
-    }
-    setInterval(saveGameToCloud, 5000);
-
-    function getCloudSnapshot() {
-  return {
-    playerMoney,
-    currentTier,
-    bakeryName,
-    isVip,
-    settings,
-    stats,
-    upgrades,
-    deliveryBoostPurchased,
-    bakeryColor,
-    chefCostume,
-    themeFlag,
-    bikeState: {
-      speed: bikeState.speed,
-      deliveryReward: bikeState.deliveryReward
-    },
-    // Google Play lisanslarını bulut yedeğine dahil et:
-    purchases: typeof userPurchases !== 'undefined' ? userPurchases : {},
-    updatedAt: firebase.database.ServerValue.TIMESTAMP
-  };
-}
-
-    function setFirebaseStatus(text, color = '#94a3b8') {
-      const status = document.getElementById('cts-account-status');
-      if (status) {
-        status.innerText = `Durum: ${text}`;
-        status.style.color = color;
-      }
-    }
-
-    function queueFirebaseSave() {
-      if (!firebaseReady) return;
-      clearTimeout(firebaseSaveTimer);
-      firebaseSaveTimer = setTimeout(async () => {
-        try {
-          await firebaseDb.ref(`users/${firebaseUser.uid}`).update(getCloudSnapshot());
-          setFirebaseStatus('Buluta kaydedildi ✓', '#10b981');
-        } catch (error) {
-          setFirebaseStatus('Bulut kaydı başarısız', '#ef4444');
-        }
-      }, 250);
-    }
-
-    async function initFirebaseSync() {
-  if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.databaseURL || !FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.appId || !window.firebase) {
-    setFirebaseStatus('Firebase config bekleniyor');
-    return;
-  }
-  if (firebaseReady) {
-    queueFirebaseSave();
-    setFirebaseStatus('Firebase bağlı ✓', '#10b981');
-    return;
-  }
-  try {
-    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-    firebaseDb = firebase.database();
-    firebaseUser = firebase.auth().currentUser;
-    if (!firebaseUser) {
-      setFirebaseStatus('Giriş bekleniyor');
-      return;
-    }
-    firebaseReady = true;
-    setFirebaseStatus('Firebase bağlı ✓', '#10b981');
-    const snapshot = await firebaseDb.ref(`users/${firebaseUser.uid}`).once('value');
-    if (snapshot.exists()) {
-      const cloud = snapshot.val();
-      playerMoney = Number(cloud.playerMoney) || playerMoney;
-      currentTier = Math.min(10, Math.max(1, Number(cloud.currentTier) || currentTier));
-      bakeryName = cloud.bakeryName || bakeryName;
-      isVip = cloud.isVip === true;
-      settings = { ...settings, ...(cloud.settings || {}) };
-      stats = { ...stats, ...(cloud.stats || {}) };
-      upgrades = Object.fromEntries(Object.entries(defaultUpgrades).map(([key, defaults]) => [
-        key,
-        { ...defaults, ...(cloud.upgrades?.[key] || upgrades[key] || {}) }
-      ]));
-      deliveryBoostPurchased = cloud.deliveryBoostPurchased === true;
-      bakeryColor = Number(cloud.bakeryColor) || bakeryColor;
-      chefCostume = Number(cloud.chefCostume) || chefCostume;
-      themeFlag = cloud.themeFlag || themeFlag;
-      if (cloud.bikeState) bikeState = { ...bikeState, ...cloud.bikeState };
-
-      // --- 4. ADIM: GOOGLE PLAY LİSANSLARINI BULUTTAN İÇERİ AKTAR ---
-      if (cloud.purchases && typeof userPurchases !== 'undefined') {
-        Object.assign(userPurchases, cloud.purchases);
-        try {
-          localStorage.setItem('bakery_iap_purchases', JSON.stringify(userPurchases));
-        } catch (e) {}
-        if (typeof applyPurchasedPerks === 'function') {
-          applyPurchasedPerks();
-        }
-      }
-
-      renderSignText(bakeryName);
-      applyTierVisuals(currentTier);
-      wallMat.color.setHex(bakeryColor);
-      chefBodyMat.color.setHex(chefCostume);
-      croissantStation.visible = upgrades.croissant.unlocked;
-      chocoStation.visible = upgrades.chocolate.unlocked;
-      dubaiStation.visible = upgrades.dubaicake.unlocked;
-      if (upgrades.apprentice.unlocked) activateApprentice();
-      ['sfx', 'bgm', 'vibration'].forEach(key => {
-        document.getElementById(`toggle-${key}`).classList.toggle('active', settings[key]);
-      });
-      updateUI();
-      updateShopUI();
-      saveGameToCloud();
-    } else {
-      queueFirebaseSave();
-    }
-  } catch (error) {
-    setFirebaseStatus('Firebase bağlantısı kurulamadı', '#ef4444');
-  }
-}
-
-    function authErrorMessage(error) {
-      const messages = {
-        'auth/invalid-credential': 'E-posta veya şifre hatalı.',
-        'auth/email-already-in-use': 'Bu e-posta zaten kayıtlı.',
-        'auth/weak-password': 'Şifre en az 6 karakter olmalı.',
-        'auth/invalid-email': 'Geçerli bir e-posta adresi gir.',
-        'auth/too-many-requests': 'Çok fazla deneme yapıldı. Biraz sonra tekrar dene.'
-      };
-      return messages[error.code] || 'İşlem tamamlanamadı. Bilgilerini kontrol et.';
-    }
-
-    function setAuthMessage(message, isSuccess = false) {
-      const el = document.getElementById('auth-message');
-      el.innerText = message;
-      el.style.color = isSuccess ? '#34d399' : '#fb7185';
-    }
-
-    function toggleAuthMode() {
-      authRegisterMode = !authRegisterMode;
-      document.getElementById('auth-submit').innerText = authRegisterMode ? 'HESAP OLUŞTUR' : 'GİRİŞ YAP';
-      document.getElementById('auth-mode-toggle').innerText = authRegisterMode ? 'ZATEN HESABIM VAR' : 'YENİ HESAP OLUŞTUR';
-      document.getElementById('forgot-password').style.display = authRegisterMode ? 'none' : 'block';
-      setAuthMessage('');
-    }
-
-    async function handleAuthSubmit(event) {
-  if (event) event.preventDefault();
-
-  const emailInput = document.getElementById('auth-email');
-  const passwordInput = document.getElementById('auth-password');
-  const msgEl = document.getElementById('auth-message');
-  const submitBtn = document.getElementById('auth-submit');
-
-  const email = emailInput ? emailInput.value.trim() : '';
-  const password = passwordInput ? passwordInput.value : '';
-
-  if (!email || !password) {
-    if (msgEl) {
-      msgEl.innerText = "Lütfen e-posta ve şifrenizi girin.";
-      msgEl.style.color = "#fb7185";
-    }
-    return false;
-  }
-
-  if (msgEl) {
-    msgEl.innerText = "Bağlanıyor...";
-    msgEl.style.color = "#38bdf8";
-  }
-  if (submitBtn) submitBtn.disabled = true;
-
-  try {
-    const isRegister = document.getElementById('auth-flow').classList.contains('auth-mode-register');
-    let userCredential;
-
-    if (isRegister) {
-      // Yeni Hesap Oluşturma
-      userCredential = await firebase.auth().createUserWithEmailAndPassword(email, password);
-    } else {
-      // Mevcut Hesapla Giriş Yapma
-      userCredential = await firebase.auth().signInWithEmailAndPassword(email, password);
-    }
-
-    firebaseUser = userCredential.user;
-    firebaseReady = true;
-
-    if (msgEl) {
-      msgEl.innerText = "Giriş Başarılı! Yükleniyor...";
-      msgEl.style.color = "#10b981";
-    }
-
-    // Buluttaki verileri çek / senkronize et
-    if (typeof loadGameFromCloud === 'function') {
-      await loadGameFromCloud();
-    } else if (typeof initFirebaseSync === 'function') {
-      initFirebaseSync();
-    }
-
-    // 0.4 saniye sonra ekranı tamamen kapatıp oyuna al
-    setTimeout(() => {
-      const authFlow = document.getElementById('auth-flow');
-      if (authFlow) authFlow.style.display = 'none';
-
-      // Butonu ve mesajı eski haline getir
-      if (submitBtn) submitBtn.disabled = false;
-      if (msgEl) msgEl.innerText = "";
-      
-      if (typeof playSound === 'function') playSound('cheer');
-      if (typeof setTopBanner === 'function') setTopBanner("Hesap Bağlandı: " + email);
-    }, 400);
-
-  } catch (error) {
-    console.error("Giriş Hatası:", error);
-    if (submitBtn) submitBtn.disabled = false;
-    
-    // Firebase hata mesajlarını Türkçeleştirip ekrana bas
-    let errorText = "Giriş yapılamadı: " + error.message;
-    if (error.code === 'auth/wrong-password') errorText = "Hatalı şifre!";
-    else if (error.code === 'auth/user-not-found') errorText = "Böyle bir hesap bulunamadı. Yeni hesap oluşturun.";
-    else if (error.code === 'auth/email-already-in-use') errorText = "Bu e-posta zaten kullanımda!";
-    else if (error.code === 'auth/invalid-email') errorText = "Geçersiz e-posta formatı!";
-    else if (error.code === 'auth/network-request-failed') errorText = "İnternet bağlantınızı kontrol edin.";
-
-    if (msgEl) {
-      msgEl.innerText = errorText;
-      msgEl.style.color = "#fb7185";
-    }
-  }
-
-  return false;
-}
-
-window.handleAuthSubmit = handleAuthSubmit;
-
-    async function resetAuthPassword() {
-      const email = document.getElementById('auth-email').value.trim();
-      if (!email) { setAuthMessage('Önce e-posta adresini yaz.'); return; }
-      try {
-        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-        await firebase.auth().sendPasswordResetEmail(email);
-        setAuthMessage('Şifre yenileme bağlantısı gönderildi.', true);
-      } catch (error) {
-        setAuthMessage(authErrorMessage(error));
-      }
-    }
-    window.handleAuthSubmit = handleAuthSubmit;
-    window.toggleAuthMode = toggleAuthMode;
-    window.resetAuthPassword = resetAuthPassword;
-
-    function startAuthFlow() {
-      const splash = document.getElementById('cts-splash');
-      const loginCard = document.getElementById('cts-login-card');
-      setTimeout(() => {
-        splash.style.display = 'none';
-        loginCard.style.display = 'block';
-      }, 1800);
-
-      if (!window.firebase || !FIREBASE_CONFIG.apiKey) return;
-      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-      firebase.auth().onAuthStateChanged(async user => {
-        if (!user) return;
-        firebaseUser = user;
-        await initFirebaseSync();
-        document.getElementById('auth-flow').classList.add('hidden');
-      });
-    }
+    // Session, auth and persistence live in js/session.js.
 
     function startCapitalMessageRotation() {
       const message = document.getElementById('capital-message');
@@ -1838,19 +1756,26 @@ window.handleAuthSubmit = handleAuthSubmit;
     ground.receiveShadow = true;
     scene.add(ground);
 
+    // Yol (50 yerine 140 birim - kadrajın kilometrelerce dışına kadar uzanır)
     const roadMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 });
-    const road = new THREE.Mesh(new THREE.BoxGeometry(50, 0.08, 6), roadMat);
+    const road = new THREE.Mesh(new THREE.BoxGeometry(140, 0.08, 6), roadMat);
     road.position.set(0, 0.04, 7);
     road.receiveShadow = true;
     scene.add(road);
     normalWorldObjects.push(road);
 
+    // Kaldırım (140 birime uzatıldı)
     const curbMat = new THREE.MeshLambertMaterial({ color: 0xe2e8f0 });
-    const curb = new THREE.Mesh(new THREE.BoxGeometry(50, 0.2, 0.6), curbMat);
+    const curb = new THREE.Mesh(new THREE.BoxGeometry(140, 0.2, 0.6), curbMat);
     curb.position.set(0, 0.1, 3.8);
     curb.receiveShadow = true;
     scene.add(curb);
     normalWorldObjects.push(curb);
+
+    // Zemin genişliğini de 140'a çekerek ufuk çizgisi yırtılmalarını önle
+    ground.geometry.dispose();
+    ground.geometry = new THREE.BoxGeometry(140, 2, 140);
+    
 
     const animatedTrees = [];
 
@@ -2057,93 +1982,112 @@ window.handleAuthSubmit = handleAuthSubmit;
     }
 
     // Minik Şehir Kuşu (Serçe / Güvercin) Modeli
-    function createBirdMesh() {
-      const g = new THREE.Group();
-      const featherMat = new THREE.MeshLambertMaterial({ color: 0x38bdf8 }); // Canlı mavi-gri ton
-      const beakMat = new THREE.MeshLambertMaterial({ color: 0xf59e0b });
+function createBirdMesh() {
+  const g = new THREE.Group();
+  const featherMat = new THREE.MeshLambertMaterial({ color: 0x38bdf8 });
+  const beakMat = new THREE.MeshLambertMaterial({ color: 0xf59e0b });
 
-      const body = new THREE.Mesh(new THREE.SphereGeometry(0.11, 7, 5), featherMat);
-      body.position.y = 0.11;
-      g.add(body);
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.11, 7, 5), featherMat);
+  body.position.y = 0.11;
+  g.add(body);
 
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 5), featherMat);
-      head.position.set(0, 0.18, 0.08);
-      g.add(head);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 5), featherMat);
+  head.position.set(0, 0.18, 0.08);
+  g.add(head);
 
-      const beak = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.07, 4), beakMat);
-      beak.rotation.x = Math.PI / 2;
-      beak.position.set(0, 0.17, 0.16);
-      g.add(beak);
+  const beak = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.07, 4), beakMat);
+  beak.rotation.x = Math.PI / 2;
+  beak.position.set(0, 0.17, 0.16);
+  g.add(beak);
 
-      [-0.1, 0.1].forEach(x => {
-        const wing = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.07, 0.13), featherMat);
-        wing.position.set(x, 0.12, -0.01);
-        g.add(wing);
-      });
+  // Sol kanat (index 3) ve Sağ kanat (index 4)
+  const leftWing = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.07, 0.15), featherMat);
+  leftWing.position.set(-0.11, 0.12, -0.01);
+  g.add(leftWing);
 
-      return g;
-    }
+  const rightWing = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.07, 0.15), featherMat);
+  rightWing.position.set(0.11, 0.12, -0.01);
+  g.add(rightWing);
 
-    // --- HAYVAN ÜRETİMİ (Artırılmış Popülasyon) ---
-    animalTrees.forEach((treePos, i) => {
-      // 1. Ağaç bölgesi kedisi
-      const catMesh = createCatMesh(i % 2 === 0);
-      catMesh.position.set(treePos.x + (Math.random() - 0.5) * 1.5, 0, treePos.z + (Math.random() - 0.5) * 1.5);
-      scene.add(catMesh);
-      if (typeof normalWorldObjects !== 'undefined') normalWorldObjects.push(catMesh);
+  return g;
+}
 
-      // 2. Gece Tilkisi
-      const foxMesh = createFoxMesh();
-      foxMesh.position.set(treePos.x, 0, treePos.z);
-      foxMesh.scale.set(0.001, 0.001, 0.001);
-      scene.add(foxMesh);
-      if (typeof normalWorldObjects !== 'undefined') normalWorldObjects.push(foxMesh);
+// --- HAYVAN ÜRETİMİ (Artırılmış Popülasyon) ---
+animalTrees.forEach((treePos, i) => {
+  // 1. Ağaç bölgesi kedisi
+  const catMesh = createCatMesh(i % 2 === 0);
+  catMesh.position.set(treePos.x + (Math.random() - 0.5) * 1.5, 0, treePos.z + (Math.random() - 0.5) * 1.5);
+  scene.add(catMesh);
+  if (typeof normalWorldObjects !== 'undefined') normalWorldObjects.push(catMesh);
 
-      animals.push({
-        type: 'cat',
-        mesh: catMesh,
-        tree: treePos,
-        state: 'wander',
-        target: { x: treePos.x, z: treePos.z },
-        timer: Math.random() * 10,
-        active: true
-      });
+  // 2. Gece Tilkisi
+  const foxMesh = createFoxMesh();
+  foxMesh.position.set(treePos.x, 0, treePos.z);
+  foxMesh.scale.set(0.001, 0.001, 0.001);
+  scene.add(foxMesh);
+  if (typeof normalWorldObjects !== 'undefined') normalWorldObjects.push(foxMesh);
 
-      animals.push({
-        type: 'fox',
-        mesh: foxMesh,
-        tree: treePos,
-        state: 'hidden',
-        target: { x: treePos.x, z: treePos.z },
-        timer: Math.random() * 10,
-        active: false
-      });
-    });
+  animals.push({
+    type: 'cat',
+    mesh: catMesh,
+    tree: treePos,
+    state: 'wander',
+    target: { x: treePos.x, z: treePos.z },
+    timer: Math.random() * 10,
+    active: true
+  });
 
-    // Pastane Önü & Çatısı Kuşları
-    const birdSpawns = [
-      { spawn: { x: -0.6, y: 4.15, z: 0.1 }, shelter: { x: -0.2, y: 3.8, z: -1.0 } }, // Çatı
-      { spawn: { x: 1.8, y: 0, z: 2.8 },     shelter: { x: -4, y: 1.5, z: -11 } },      // Kaldırım
-      { spawn: { x: -2.5, y: 0, z: 2.6 },    shelter: { x: -10, y: 1.5, z: -9 } }       // Dükkan yanı
-    ];
+  animals.push({
+    type: 'fox',
+    mesh: foxMesh,
+    tree: treePos,
+    state: 'hidden',
+    target: { x: treePos.x, z: treePos.z },
+    timer: Math.random() * 10,
+    active: false
+  });
+});
 
-    birdSpawns.forEach(b => {
-      const birdMesh = createBirdMesh();
-      birdMesh.position.set(b.spawn.x, b.spawn.y, b.spawn.z);
-      scene.add(birdMesh);
-      if (typeof normalWorldObjects !== 'undefined') normalWorldObjects.push(birdMesh);
+// --- DİNAMİK UÇAN KUŞLAR (Dükkana Girmeyen & Ağaçlara Sığınan Sistem) ---
+const birdShelters = [
+  { x: -14, y: 2.2, z: -11 },
+  { x: -10, y: 2.2, z: -9 },
+  { x: 8, y: 2.2, z: -9 },
+  { x: 14, y: 2.2, z: -10 },
+  { x: -11, y: 2.2, z: 12 },
+  { x: 7, y: 2.2, z: 13 }
+];
 
-      animals.push({
-        type: 'bird',
-        mesh: birdMesh,
-        tree: b.shelter,
-        spawnY: b.spawn.y,
-        idlePos: { x: b.spawn.x, y: b.spawn.y, z: b.spawn.z },
-        target: { x: b.spawn.x, z: b.spawn.z },
-        timer: Math.random() * 10,
-        active: true
-      });
-    });
+function getRandomSkyCoord() {
+  let x, z;
+  // Dükkanın koordinat alanı: x: [-6, 8], z: [-5, 6]. Bu alanın içine hedef vermez:
+  do {
+    x = (Math.random() - 0.5) * 44;
+    z = (Math.random() - 0.5) * 38;
+  } while (x > -6 && x < 8 && z > -5 && z < 6);
+  return { x, y: 5.5 + Math.random() * 3.5, z };
+}
+
+// 6 Adet Uçan Kuş Üret
+for (let i = 0; i < 6; i++) {
+  const birdMesh = createBirdMesh();
+  const startCoord = getRandomSkyCoord();
+  birdMesh.position.set(startCoord.x, startCoord.y, startCoord.z);
+  scene.add(birdMesh);
+  if (typeof normalWorldObjects !== 'undefined') normalWorldObjects.push(birdMesh);
+
+  const shelter = birdShelters[i % birdShelters.length];
+
+  animals.push({
+    type: 'bird',
+    mesh: birdMesh,
+    tree: shelter,
+    target: getRandomSkyCoord(),
+    speed: 0.07 + Math.random() * 0.03,
+    timer: Math.random() * 5,
+    active: true
+  });
+}
 
     function createStreetDecor(x, z, type) {
       const decor = new THREE.Group();
@@ -2185,11 +2129,15 @@ window.handleAuthSubmit = handleAuthSubmit;
     createStreetDecor(5, -5.2, 'flower');
 
     const roadMarkMat = new THREE.MeshLambertMaterial({ color: 0xfef3c7 });
-    for (let markX = -22; markX <= 22; markX += 5) {
-      const mark = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.03, 0.12), roadMarkMat);
+    const roadMarkGeo = new THREE.BoxGeometry(2.4, 0.03, 0.12);
+
+    for (let markX = -65; markX <= 65; markX += 5) {
+      const mark = new THREE.Mesh(roadMarkGeo, roadMarkMat);
       mark.position.set(markX, 0.1, 7);
       scene.add(mark);
-      normalWorldObjects.push(mark);
+      if (typeof normalWorldObjects !== 'undefined' && Array.isArray(normalWorldObjects)) {
+        normalWorldObjects.push(mark);
+      }
     }
 
     const worldThemeGroup = new THREE.Group();
@@ -2309,7 +2257,9 @@ window.handleAuthSubmit = handleAuthSubmit;
       ctx.font = 'bold 28px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(`${product.icon} ${product.name.toUpperCase()}`, 256, 56);
+      ctx.fillText(bakeryName.toLocaleUpperCase('tr-TR'), 256, 40, 470);
+      ctx.font = '20px sans-serif';
+      ctx.fillText(product.name, 256, 82, 470);
       const texture = new THREE.CanvasTexture(canvas);
       const sign = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.85, 0.16), new THREE.MeshLambertMaterial({ map: texture }));
       sign.position.set(0, tier >= 8 ? 3.2 : 3.5, 3.6);
@@ -2359,6 +2309,7 @@ window.handleAuthSubmit = handleAuthSubmit;
 
     function createThemeBakery(tier) {
       const themeBakery = new THREE.Group();
+      themeBakery.name = 'theme_bakery';
       const palette = {
         2: [0xf8fafc, 0x10b981], 3: [0x0ea5e9, 0xfbbf24], 4: [0x111827, 0x00f2fe],
         5: [0x581c87, 0xf0abfc], 6: [0xd97706, 0xfef08a], 7: [0x0891b2, 0x67e8f9],
@@ -2406,6 +2357,7 @@ window.handleAuthSubmit = handleAuthSubmit;
     function applyWorldTheme(tier) {
       currentWorldTheme = tier;
       updateThemeProductUI();
+      disposeOwnedObject(worldThemeGroup);
       while (worldThemeGroup.children.length) worldThemeGroup.remove(worldThemeGroup.children[0]);
       lunarAstronauts.length = 0;
       themedActors.length = 0;
@@ -2426,7 +2378,8 @@ window.handleAuthSubmit = handleAuthSubmit;
       roadMat.color.setHex(themes.road);
       curbMat.color.setHex(themes.curb);
       const nonCityTheme = tier >= 2;
-      bakeryGroup.visible = !nonCityTheme;
+      bakeryGroup.visible = isInsideBakery || !nonCityTheme;
+      worldThemeGroup.visible = !isInsideBakery;
       normalWorldObjects.forEach(object => { object.visible = !nonCityTheme; });
       normalVehicleObjects.forEach(object => { object.visible = !nonCityTheme; });
       deliveryVehicle.visible = !nonCityTheme;
@@ -2689,9 +2642,12 @@ window.handleAuthSubmit = handleAuthSubmit;
       gsap.to(buildingShell.scale, { x: multiplier, z: (multiplier - 1) * 0.3 + 1, duration: 0.8, ease: "power2.out" });
     }
 
-    function showCroissantStation() { croissantStation.visible = true; expandKitchen(1.15); }
-    function showChocolateStation() { chocoStation.visible = true; expandKitchen(1.28); }
-    function showDubaiCakeStation() { dubaiStation.visible = true; expandKitchen(1.38); }
+    function updateKitchenSize() {
+      expandKitchen(upgrades.dubaicake.unlocked ? 1.38 : upgrades.chocolate.unlocked ? 1.28 : upgrades.croissant.unlocked ? 1.15 : 1);
+    }
+    function showCroissantStation() { croissantStation.visible = true; updateKitchenSize(); }
+    function showChocolateStation() { chocoStation.visible = true; updateKitchenSize(); }
+    function showDubaiCakeStation() { dubaiStation.visible = true; updateKitchenSize(); }
 
     let apprenticeIncomeInterval = null;
     function activateApprentice() {
@@ -2703,7 +2659,8 @@ window.handleAuthSubmit = handleAuthSubmit;
       btn.disabled = true;
 
       apprenticeIncomeInterval = setInterval(() => {
-        addMoney(0.70 * getTierMultiplier() * weatherDemandMultiplier * (isVip ? 1.5 : 1.0), -2.4, 1.5, -0.5);
+        if (!isGameActive() || !upgrades.apprentice.unlocked) return;
+        addMoney(0.70 * rushMultiplier * getTierMultiplier() * weatherDemandMultiplier * (isVip ? 1.5 : 1.0), -2.4, 1.5, -0.5);
         stats.breadsBaked++;
         playSound('coin');
       }, 1500);
@@ -2869,6 +2826,7 @@ window.handleAuthSubmit = handleAuthSubmit;
     // =========================================================================
     function applyTierVisuals(tier) {
       currentTier = Math.min(10, Math.max(1, tier));
+      roofMat.color.setHex(0xea580c); awningMat.color.setHex(0xef4444); bFloor.material.color.setHex(0xd97706);
       document.getElementById('stat-tier-display').innerText = `${tier}. Aşama`;
 
       skyscraperGroup.visible = false;
@@ -2907,7 +2865,6 @@ window.handleAuthSubmit = handleAuthSubmit;
         cosmicGroup.visible = false;
       }
       applyWorldTheme(currentTier);
-      saveGameToCloud();
     }
 
     // =========================================================================
@@ -2916,6 +2873,7 @@ window.handleAuthSubmit = handleAuthSubmit;
     const cars = [];
     const CAR_COLORS = [0xef4444, 0x3b82f6, 0xf59e0b, 0xffffff];
     function spawnTrafficCar() {
+  if (!isGameActive()) return;
   if (typeof currentTier !== 'undefined' && currentTier >= 2) return;
   const cGroup = new THREE.Group();
   const color = CAR_COLORS[Math.floor(Math.random()*CAR_COLORS.length)];
@@ -2975,7 +2933,7 @@ window.handleAuthSubmit = handleAuthSubmit;
 
   // Araba spawn olduğunda o anki hava/gece durumuna göre farı direkt doğru renkte aç
   const isDarkEnv = (typeof isNight !== 'undefined' && isNight) || 
-                    (typeof currentWeatherState !== 'undefined' && currentWeatherState && ['storm', 'rainy', 'foggy'].includes(currentWeatherState.id));
+                    (typeof currentWeatherState !== 'undefined' && currentWeatherState && ['storm', 'rain', 'foggy'].includes(currentWeatherState.id));
   if (isDarkEnv) {
     carFrontMat.color.setHex(0xfff3a1);
     carRearMat.color.setHex(0xff2222);
@@ -2991,7 +2949,7 @@ window.handleAuthSubmit = handleAuthSubmit;
     light: carSpot
   });
 
-  cGroup.position.set(direction > 0 ? -24 : 24, 0, direction > 0 ? 6.2 : 7.8);
+  cGroup.position.set(direction > 0 ? -45 : 45, 0, direction > 0 ? 6.2 : 7.8);
   cGroup.rotation.y = direction > 0 ? 0 : Math.PI;
   
   cGroup.traverse(obj => {
@@ -3027,12 +2985,10 @@ window.handleAuthSubmit = handleAuthSubmit;
     function setWeather(weatherObj) {
       if (!weatherObj) return;
 
-      if (typeof currentWeatherState !== 'undefined' && currentWeatherState) {
-        Object.assign(currentWeatherState, weatherObj);
-      }
+      currentWeatherState = { ...weatherObj };
 
       if (typeof isRaining !== 'undefined') {
-        isRaining = (weatherObj.id === 'rainy' || weatherObj.id === 'storm');
+        isRaining = (weatherObj.id === 'rain' || weatherObj.id === 'storm' || weatherObj.id === 'foggy');
       }
 
       if (typeof weatherDemandMultiplier !== 'undefined') {
@@ -3040,7 +2996,7 @@ window.handleAuthSubmit = handleAuthSubmit;
       }
 
       if (typeof rainParticles !== 'undefined' && Array.isArray(rainParticles)) {
-        const showRain = (weatherObj.id === 'rainy' || weatherObj.id === 'storm');
+        const showRain = (weatherObj.id === 'rain' || weatherObj.id === 'storm' || weatherObj.id === 'foggy');
         rainParticles.forEach(p => { if (p) p.visible = showRain; });
       }
 
@@ -3050,8 +3006,8 @@ window.handleAuthSubmit = handleAuthSubmit;
       }
 
       // --- 4. ADIM: HAVA DURUMUNA GÖRE FARLARI AÇ / KAPAT ---
-      const darkWeather = (weatherObj.id === 'storm' || weatherObj.id === 'rainy' || weatherObj.id === 'foggy');
-      const lightsOn = (typeof isNight !== 'undefined' && isNight) || darkWeather;
+      const darkWeather = weatherObj.isBad;
+      const lightsOn = Math.sin(dayCycleAngle) <= 0.15 || darkWeather;
       if (typeof updateVehicleHeadlights === 'function') {
         updateVehicleHeadlights(lightsOn);
       }
@@ -3059,10 +3015,11 @@ window.handleAuthSubmit = handleAuthSubmit;
 
     // 40 saniyede bir rastgele hava durumuna geçiş
     setInterval(() => {
+      if (!isGameActive()) return;
       if (typeof WEATHER_TYPES === 'undefined') return;
       const weatherPool = [
         WEATHER_TYPES.SUNNY, WEATHER_TYPES.SUNNY, WEATHER_TYPES.SUNNY,
-        WEATHER_TYPES.RAINY, WEATHER_TYPES.RAINY,
+        WEATHER_TYPES.RAIN, WEATHER_TYPES.RAIN,
         WEATHER_TYPES.STORM,
         WEATHER_TYPES.FOGGY
       ];
@@ -3071,6 +3028,7 @@ window.handleAuthSubmit = handleAuthSubmit;
     }, 40000);
     // --- AKUSTİK MODELLİ YILDIRIM & GÖK GÜRÜLTÜSÜ SENTEZLEYİCİSİ ---
     function playThunderAudio() {
+      if (!settings.sfx || !isGameActive()) return;
       try {
         const AudioClass = window.AudioContext || window.webkitAudioContext;
         if (!AudioClass) return;
@@ -3190,6 +3148,7 @@ window.handleAuthSubmit = handleAuthSubmit;
     let birdInterval = null;
 
     function initAmbientAudio() {
+      if (!settings.sfx || !isGameActive()) return;
       try {
         const AudioClass = window.AudioContext || window.webkitAudioContext;
         if (!AudioClass) return;
@@ -3226,6 +3185,7 @@ window.handleAuthSubmit = handleAuthSubmit;
 
         // Kuş Cıvıltısı Sentezleyici
         function triggerBirdChirp() {
+          if (!settings.sfx || !isGameActive()) return;
           if (!currentWeatherState || currentWeatherState.id !== 'sunny') return;
           const now = ctx.currentTime;
           const chirps = 2 + Math.floor(Math.random() * 3);
@@ -3266,9 +3226,11 @@ window.handleAuthSubmit = handleAuthSubmit;
       const ctx = window.thunderAudioCtx;
       const now = ctx.currentTime;
 
-      if (weatherId === 'sunny') {
+      if (!settings.sfx || !isGameActive()) {
+        ambientGain.gain.setTargetAtTime(0, now, 0.05);
+      } else if (weatherId === 'sunny') {
         ambientGain.gain.setTargetAtTime(0.001, now, 0.8);
-      } else if (weatherId === 'rainy') {
+      } else if (weatherId === 'rain') {
         ambientFilter.type = 'highpass';
         ambientFilter.frequency.setTargetAtTime(1400, now, 0.5);
         ambientGain.gain.setTargetAtTime(0.09, now, 0.8);
@@ -3415,6 +3377,7 @@ window.handleAuthSubmit = handleAuthSubmit;
       deliveryReward: 10.00 + (upgrades.bike.level - 1) * 15.00
     };
     function runDeliveryCycle() {
+      if (!isGameActive()) return;
       if (bikeState.isDelivering) return;
       bikeState.isDelivering = true;
       const curSpeed = isRaining ? bikeState.speed * 0.85 : bikeState.speed;
@@ -3425,14 +3388,15 @@ window.handleAuthSubmit = handleAuthSubmit;
 
       // GSAP Timeline ile ışınlanmasız, akıcı hareket zinciri
       const tl = gsap.timeline();
+      window.deliveryTimeline = tl;
 
-      // 1. Dükkandan çıkıp sağa doğru ilerleme (Kendi şeridinden)
+      // 1. Dükkandan çıkıp sağa doğru ilerleme (Ekranın tamamen dışına, 42'ye kadar gider)
       tl.to(deliveryVehicle.position, {
-        x: 26,
-        duration: 2.5 / (curSpeed / 0.12),
+        x: 42,
+        duration: 3.6 / (curSpeed / 0.12),
         ease: "power1.in"
       })
-      // 2. İleride U-Dönüşü (Karşı şerit z: 7.8'e kayıp döner)
+      // 2. Ekranın dışındayken U-Dönüşü (Karşı şerit z: 7.8'e kayıp döner)
       .to(deliveryVehicle.position, {
         z: 7.8,
         duration: 0.7,
@@ -3444,16 +3408,17 @@ window.handleAuthSubmit = handleAuthSubmit;
         ease: "power1.inOut"
       }, "turn1")
       .call(() => {
+        if (!isGameActive()) return;
         // Dönüş anında ödülü ekle
-        const earn = bikeState.deliveryReward * rushMultiplier * getTierMultiplier() * weatherDemandMultiplier * (isVip ? 1.5 : 1.0);
-        addMoney(earn, 24, 2.0, 7.0);
-        stats.deliveriesDone++;
-        playSound('coin');
+const earn = bikeState.deliveryReward * rushMultiplier * getTierMultiplier() * weatherDemandMultiplier * (isVip ? 1.5 : 1.0);
+addMoney(earn, 35, 2.0, 7.0, 'deliveryIncome');
+stats.deliveriesDone++;
+playSound('coin');
       })
       // 3. Karşı şeritten (z: 7.8) dükkana doğru sola akış
       .to(deliveryVehicle.position, {
         x: 5.5,
-        duration: 2.5 / (curSpeed / 0.12),
+        duration: 3.6 / (curSpeed / 0.12),
         ease: "none"
       })
       // 4. Dükkanın önünde içeri kıvrılarak park etme (Tekrar U-Dönüşü)
@@ -3463,11 +3428,10 @@ window.handleAuthSubmit = handleAuthSubmit;
         ease: "power1.inOut"
       }, "turn2")
       .to(deliveryVehicle.rotation, {
-        y: Math.PI * 1.5, // 90 dereceden 270 dereceye (-90 ile aynı) içe doğru kıvrılma
+        y: Math.PI * 1.5,
         duration: 0.7,
         ease: "power1.inOut",
         onComplete: () => {
-          // Açıyı sonraki döngü için tekrar sıfırla
           deliveryVehicle.rotation.y = -Math.PI / 2;
           bikeState.isDelivering = false;
         }
@@ -3505,6 +3469,7 @@ window.handleAuthSubmit = handleAuthSubmit;
     flyingGift.visible = false;
     let isGiftActive = false;
     function spawnGiftBalloon() {
+      if (!isGameActive()) return;
       if (isGiftActive || gourmetCustomer) return;
       isGiftActive = true;
       flyingGift.position.x = -26;
@@ -3517,6 +3482,7 @@ window.handleAuthSubmit = handleAuthSubmit;
 
     let gourmetCustomer = null;
     function spawnGourmet() {
+      if (!isGameActive()) return;
       if (currentTier >= 2) return;
       if (gourmetCustomer) return;
       const group = new THREE.Group();
@@ -3589,7 +3555,7 @@ window.handleAuthSubmit = handleAuthSubmit;
 
       // Yere saçılan dolarlar
       for (let i = 0; i < 22; i++) {
-        const dollar = new THREE.Mesh(dollarGeo, dollarMat);
+        const dollar = new THREE.Mesh(dollarGeo, dollarMat.clone());
         dollar.position.set(x + (Math.random() - 0.5) * 0.4, y - 0.5, z + (Math.random() - 0.5) * 0.4);
         dollar.rotation.x = Math.PI / 2;
         scene.add(dollar);
@@ -3613,12 +3579,13 @@ window.handleAuthSubmit = handleAuthSubmit;
 
     // 3. ADIM: Güncellenmiş claimGift
     function claimGift() {
+      if (!isGameActive() || !isGiftActive) return;
       const curX = flyingGift.position.x;
       const curY = flyingGift.position.y;
       const curZ = flyingGift.position.z;
 
       explodeBalloonWithCash(curX, curY, curZ);
-      addMoney(25.00 * getTierMultiplier(), curX, curY, curZ);
+      addMoney(25.00 * getTierMultiplier(), curX, curY, curZ, 'bonusIncome');
       triggerRushHour();
       playSound('puff');
 
@@ -3654,7 +3621,7 @@ window.handleAuthSubmit = handleAuthSubmit;
 
       // 2. Yere saçılan gurme bahşişleri (Dolarlar)
       for (let i = 0; i < 16; i++) {
-        const dollar = new THREE.Mesh(dollarGeo, dollarMat);
+        const dollar = new THREE.Mesh(dollarGeo, dollarMat.clone());
         dollar.position.set(x + (Math.random() - 0.5) * 0.5, y + 0.8, z + (Math.random() - 0.5) * 0.5);
         dollar.rotation.x = Math.PI / 2;
         scene.add(dollar);
@@ -3677,6 +3644,7 @@ window.handleAuthSubmit = handleAuthSubmit;
     }
 
     function claimGourmet() {
+      if (!isGameActive()) return;
       if (!gourmetCustomer || gourmetCustomer.claimed) return;
       gourmetCustomer.claimed = true;
       gourmetCustomer.speed = 0; // Yürümeyi durdur
@@ -3687,20 +3655,21 @@ window.handleAuthSubmit = handleAuthSubmit;
 
       // Bahşiş dolarları ve altın yıldızları patlat
       triggerGourmetCelebration(gX, 1.0, gZ);
-      addMoney(120.00 * getTierMultiplier(), gX, 2.4, gZ);
+      addMoney(120.00 * getTierMultiplier(), gX, 2.4, gZ, 'bonusIncome');
       playSound('cheer');
       triggerHaptic('success');
-      setTopBanner("Gurme pastaneyi çok beğendi! +$120 Bahşiş!", "#10b981");
+      setTopBanner(`Gurme pastaneyi çok beğendi! +${formatMoney(120 * getTierMultiplier() * getThemeIncomeMultiplier() * INCOME_MULTIPLIER)} bahşiş!`, "#10b981");
 
       // Sevinç animasyonu: 2 kez havaya zıpla, sonra kapıya koşup içeri gir
       const tl = gsap.timeline({
         onComplete: () => {
-          scene.remove(gGroup);
+          scene.remove(gGroup); disposeOwnedObject(gGroup);
           gourmetCustomer = null;
           setTimeout(() => setTopBanner("Pastanenin içine girmek için dükkana dokun!"), 3000);
         }
       });
 
+      window.gourmetTimeline = tl;
       // 1. Zıplama & Heyecanla kendi etrafında dönme
       tl.to(gGroup.position, { y: 1.2, duration: 0.22, ease: "power1.out" })
         .to(gGroup.position, { y: 0, duration: 0.22, ease: "bounce.out" })
@@ -3713,18 +3682,16 @@ window.handleAuthSubmit = handleAuthSubmit;
     }
 
     function triggerRushHour() {
-      if (isRushHour) return;
+      if (!isGameActive() || isRushHour) return;
       isRushHour = true;
       rushMultiplier = 3;
       playSound('cheer');
       triggerHaptic('success');
       setTopBanner("ÖĞLE MOLASI İZDİHAMI! GELİRLER x3!", "linear-gradient(135deg, #f59e0b, #ef4444)");
-      pedestrians.forEach(p => { p.speed *= 2.0; });
-      setTimeout(() => {
+      window.rushHourTimer = setTimeout(() => {
         isRushHour = false;
         rushMultiplier = 1;
         setTopBanner("Pastanenin içine girmek için dükkana dokun!");
-        pedestrians.forEach(p => { p.speed /= 2.0; });
       }, 15000);
     }
     let currentUITheme = 'day';
@@ -3768,6 +3735,7 @@ window.handleAuthSubmit = handleAuthSubmit;
     const smokeGeo = new THREE.DodecahedronGeometry(0.28, 1);
 
     function spawnSmoke(isBoost = false) {
+      if (!isGameActive()) return;
       const pMat = new THREE.MeshLambertMaterial({
         color: isBoost ? 0xfbbf24 : 0xffffff,
         transparent: true,
@@ -3834,8 +3802,7 @@ window.handleAuthSubmit = handleAuthSubmit;
         umbrellaGroup.add(stick);
 
         // Başlangıçta hava kötüyse açık başlasın
-        const isBad = (typeof currentWeatherState !== 'undefined' && currentWeatherState && currentWeatherState.isBad) || 
-                      (typeof isRaining !== 'undefined' && Boolean(isRaining));
+        const isBad = isRaining;
         umbrellaGroup.visible = Boolean(isBad);
         group.add(umbrellaGroup);
       } catch (e) {
@@ -3862,16 +3829,18 @@ window.handleAuthSubmit = handleAuthSubmit;
       };
     }
 
-    // Başlangıç yayalarını sadece sahne hazırsa ekle
-    if (typeof scene !== 'undefined' && scene) {
+    function spawnInitialPedestrians() {
+      if (currentTier !== 1) return;
+      if (typeof scene !== 'undefined' && scene) {
       const p1 = createPedestrian(-15, 1);
       const p2 = createPedestrian(15, -1);
       if (p1) pedestrians.push(p1);
       if (p2) pedestrians.push(p2);
+      }
     }
 
     setInterval(() => {
-      if (typeof currentTier !== 'undefined' && currentTier >= 2) return;
+      if (!isGameActive()) return;
       if (typeof scene === 'undefined' || !scene) return;
 
       if (pedestrians.length < 8) {
@@ -3895,17 +3864,26 @@ window.handleAuthSubmit = handleAuthSubmit;
       setTimeout(() => el.remove(), 1200);
     }
 
-    function addMoney(amount, wX = null, wY = null, wZ = null) {
-      amount *= getThemeIncomeMultiplier();
-      amount *= INCOME_MULTIPLIER;
-      playerMoney += amount;
-      stats.totalMoneyEarned += amount;
-      updateUI();
-      if (wX !== null) spawnFloatingText(`+${formatMoney(amount)}`, wX, wY, wZ);
-      const pill = document.getElementById('money-pill');
-      pill.style.transform = 'scale(1.08)';
-      setTimeout(() => pill.style.transform = 'scale(1)', 100);
-    }
+    function addMoney(amount, wX = null, wY = null, wZ = null, source = 'salesIncome') {
+  if (!isGameActive() || !Number.isFinite(amount) || amount <= 0) return;
+  amount *= getThemeIncomeMultiplier();
+  amount *= INCOME_MULTIPLIER;
+  playerMoney += amount;
+  stats.totalMoneyEarned += amount;
+
+  // Finans tablosuna otomatik kaydet
+  if (typeof trackFinance === 'function') {
+    trackFinance(source, amount);
+  }
+
+  updateUI();
+  if (wX !== null) spawnFloatingText(`+${formatMoney(amount)}`, wX, wY, wZ);
+  const pill = document.getElementById('money-pill');
+  if (pill) {
+    pill.style.transform = 'scale(1.08)';
+    setTimeout(() => pill.style.transform = 'scale(1)', 100);
+  }
+}
 
     function updateUI() {
       document.getElementById('money-display').innerText = formatMoney(playerMoney);
@@ -3916,25 +3894,26 @@ window.handleAuthSubmit = handleAuthSubmit;
       document.getElementById('btn-up-aroma').disabled = playerMoney < getUpgradeCost(upgrades.aroma);
 
       // Seviye ve sağlanan fayda/avantaj gösterimi
-      const curOvenEarn = (upgrades.oven.level * 0.15).toFixed(2);
-      const nextOvenEarn = ((upgrades.oven.level + 1) * 0.15).toFixed(2);
+      const net = getTierMultiplier() * getThemeIncomeMultiplier() * INCOME_MULTIPLIER * (isVip ? 1.5 : 1);
+      const curOvenEarn = (upgrades.oven.level * 0.15 * net / 1.5).toFixed(2);
+      const nextOvenEarn = ((upgrades.oven.level + 1) * 0.15 * net / 1.5).toFixed(2);
       document.getElementById('lvl-oven').innerHTML = `Seviye ${upgrades.oven.level} <span style="color:#10b981;">+$${curOvenEarn}/sn</span> <span style="color:#94a3b8;">(→ +$${nextOvenEarn})</span>`;
       document.getElementById('btn-up-oven').innerText = `${formatMoney(getUpgradeCost(upgrades.oven), 0)} AL`;
 
-      const curBikeReward = (10.00 + (upgrades.bike.level - 1) * 15.00).toFixed(0);
-      const nextBikeReward = (10.00 + upgrades.bike.level * 15.00).toFixed(0);
+      const curBikeReward = ((10.00 + (upgrades.bike.level - 1) * 15.00) * net).toFixed(2);
+      const nextBikeReward = ((10.00 + upgrades.bike.level * 15.00) * net).toFixed(2);
       document.getElementById('lvl-bike').innerHTML = `Seviye ${upgrades.bike.level} <span style="color:#10b981;">$${curBikeReward}/tur</span> <span style="color:#94a3b8;">(→ $${nextBikeReward})</span>`;
       document.getElementById('btn-up-bike').innerText = `${formatMoney(getUpgradeCost(upgrades.bike), 0)} AL`;
 
-      const curAromaPower = Number(upgrades.aroma.power).toFixed(2);
-      const nextAromaPower = (Number(upgrades.aroma.power) + 0.50).toFixed(2);
+      const curAromaPower = (Number(upgrades.aroma.power) * net).toFixed(2);
+      const nextAromaPower = ((Number(upgrades.aroma.power) + 0.50) * net).toFixed(2);
       document.getElementById('lvl-aroma').innerHTML = `Seviye ${upgrades.aroma.level} <span style="color:#10b981;">+$${curAromaPower}/tık</span> <span style="color:#94a3b8;">(→ +$${nextAromaPower})</span>`;
       document.getElementById('btn-up-aroma').innerText = `${formatMoney(getUpgradeCost(upgrades.aroma), 0)} AL`;
 
       // İstasyon Butonları
       const btnCr = document.getElementById('btn-up-croissant');
       if (upgrades.croissant.unlocked) {
-        document.getElementById('lvl-croissant').innerText = "Aktif (+$0.13/sn)";
+        document.getElementById('lvl-croissant').innerText = `Aktif (+${formatMoney(0.5 * net / 1.5)}/sn)`;
         btnCr.innerText = "AÇILDI";
         btnCr.disabled = true;
       } else {
@@ -3944,7 +3923,7 @@ window.handleAuthSubmit = handleAuthSubmit;
 
       const btnChoco = document.getElementById('btn-up-chocolate');
       if (upgrades.chocolate.unlocked) {
-        document.getElementById('lvl-chocolate').innerText = "Aktif (+$0.30/sn)";
+        document.getElementById('lvl-chocolate').innerText = `Aktif (+${formatMoney(1.2 * net / 1.5)}/sn)`;
         btnChoco.innerText = "AÇILDI";
         btnChoco.disabled = true;
       } else {
@@ -3954,7 +3933,7 @@ window.handleAuthSubmit = handleAuthSubmit;
 
       const btnDubai = document.getElementById('btn-up-dubaicake');
       if (upgrades.dubaicake.unlocked) {
-        document.getElementById('lvl-dubaicake').innerText = "Aktif (+$0.63/sn)";
+        document.getElementById('lvl-dubaicake').innerText = `Aktif (+${formatMoney(2.5 * net / 1.5)}/sn)`;
         btnDubai.innerText = "AÇILDI";
         btnDubai.disabled = true;
       } else {
@@ -3969,6 +3948,7 @@ window.handleAuthSubmit = handleAuthSubmit;
         btnApp.disabled = true;
       } else {
         btnApp.disabled = playerMoney < getUpgradeCost(upgrades.apprentice);
+        btnApp.innerText = `${formatMoney(getUpgradeCost(upgrades.apprentice), 0)} KİRALA`;
       }
 
       // 5 Aşama Butonları
@@ -3987,6 +3967,7 @@ window.handleAuthSubmit = handleAuthSubmit;
           }
         }
       }
+      ['oven', 'bike', 'aroma'].forEach(key => { if (upgrades[key].level >= 100) { const button = document.getElementById(`btn-up-${key}`); button.disabled = true; button.textContent = 'MAKSİMUM'; } });
       updateStageUpgradeUI();
     }
 
@@ -4030,8 +4011,9 @@ window.handleAuthSubmit = handleAuthSubmit;
     // SATIN ALMA VE YÜKSELTME MOTORU
     function upgradeItem(type, e) {
       if (e) e.stopPropagation();
+      if (!isGameActive()) return;
       const item = upgrades[type];
-      if (!item) return;
+      if (!item || item.unlocked || item.level >= 100) return;
       const cost = getUpgradeCost(item);
 
       if (type.startsWith('tier')) {
@@ -4049,19 +4031,28 @@ window.handleAuthSubmit = handleAuthSubmit;
 
       playerMoney -= cost;
 
+      // Finans gider takibi: Aşama mı yoksa normal yükseltme mi?
+      if (typeof trackFinance === 'function') {
+        if (type.startsWith('tier')) {
+          trackFinance('tierExpense', cost);
+        } else {
+          trackFinance('upgradeExpense', cost);
+        }
+      }
+
       if (type === 'oven') {
         item.level++;
-        item.cost = Math.floor(cost * 1.8);
+        item.cost = Math.floor(defaultUpgrades.oven.cost * 1.8 ** (item.level - 1));
         playSound('upgrade');
       } else if (type === 'bike') {
         item.level++;
-        item.cost = Math.floor(cost * 2.0);
-        bikeState.speed += 0.03;
+        item.cost = Math.floor(defaultUpgrades.bike.cost * 2 ** (item.level - 1));
+        bikeState.speed = (0.12 + (item.level - 1) * 0.03) * (deliveryBoostPurchased ? 1.25 : 1);
         bikeState.deliveryReward += 15.00;
         playSound('upgrade');
       } else if (type === 'aroma') {
         item.level++;
-        item.cost = Math.floor(cost * 1.7);
+        item.cost = Math.floor(defaultUpgrades.aroma.cost * 1.7 ** (item.level - 1));
         item.power += 0.50;
         playSound('upgrade');
       } else if (type === 'croissant') {
@@ -4110,6 +4101,7 @@ window.handleAuthSubmit = handleAuthSubmit;
     window.upgradeItem = upgradeItem;
 
     setInterval(() => {
+      if (!isGameActive()) return;
       let baseIncome = upgrades.oven.level * 0.15;
       if (upgrades.croissant.unlocked) baseIncome += 0.50;
       if (upgrades.chocolate.unlocked) baseIncome += 1.20;
@@ -4120,6 +4112,8 @@ window.handleAuthSubmit = handleAuthSubmit;
 
     function triggerAromaBoost(e) {
       if (e) e.stopPropagation();
+      if (!isGameActive()) return;
+      const aromaGeneration = sessionGeneration;
       playSound('puff');
       triggerHaptic('light');
 
@@ -4142,6 +4136,8 @@ window.handleAuthSubmit = handleAuthSubmit;
       if (comboDecayTimer) clearInterval(comboDecayTimer);
       comboDecayTimer = setInterval(() => {
         comboCount -= 1;
+        comboMultiplier = comboCount >= 15 ? 2 : comboCount >= 10 ? 1.5 : comboCount >= 5 ? 1.2 : 1;
+        document.getElementById('combo-label').innerText = `AROMA KOMBO x${comboMultiplier.toFixed(1)}`;
         if (comboCount <= 0) {
           comboCount = 0;
           comboMultiplier = 1.0;
@@ -4160,6 +4156,10 @@ window.handleAuthSubmit = handleAuthSubmit;
           z: 2.2,
           duration: 0.85,
           onComplete: () => {
+            scene.remove(candidate.group); disposeOwnedObject(candidate.group);
+            const candidateIndex = pedestrians.indexOf(candidate);
+            if (candidateIndex > -1) pedestrians.splice(candidateIndex, 1);
+            if (aromaGeneration !== sessionGeneration || !isGameActive()) return;
             const earn = upgrades.aroma.power * rushMultiplier * getTierMultiplier() * comboMultiplier * weatherDemandMultiplier * (isVip ? 1.5 : 1.0);
             addMoney(earn, -1.8, 2.0, 2.2);
             stats.customersServed++;
@@ -4170,7 +4170,7 @@ window.handleAuthSubmit = handleAuthSubmit;
           }
         });
       } else {
-        addMoney(0.40 * rushMultiplier * getTierMultiplier() * comboMultiplier * (isVip ? 1.5 : 1.0), 0, 2.0, 0);
+        addMoney(upgrades.aroma.power * rushMultiplier * getTierMultiplier() * comboMultiplier * weatherDemandMultiplier * (isVip ? 1.5 : 1.0), 0, 2.0, 0);
         stats.customersServed++;
         playSound('coin');
       }
@@ -4195,6 +4195,7 @@ window.handleAuthSubmit = handleAuthSubmit;
       if (val) {
         bakeryName = val;
         renderSignText(bakeryName);
+        if (currentTier >= 2) applyWorldTheme(currentTier);
         saveGameToCloud();
       }
       closeBakeryManagerModal();
@@ -4220,7 +4221,7 @@ window.handleAuthSubmit = handleAuthSubmit;
     }
     function setThemeFlag(flag) {
       themeFlag = flag;
-      localStorage.setItem('bt_theme_flag', themeFlag);
+      // Customizations are persisted in the account-scoped snapshot.
       applyWorldTheme(currentWorldTheme);
       saveGameToCloud();
       playSound('upgrade');
@@ -4286,7 +4287,18 @@ window.handleAuthSubmit = handleAuthSubmit;
       }
     }
 
+    const refreshShopLicenses = updateShopUI;
+    updateShopUI = function() {
+      refreshShopLicenses();
+      const active = {'btn-gold-sub': isVip, 'btn-delivery-boost': deliveryBoostPurchased,
+        'btn-buy-no-ads': userPurchases.no_ads_permanent, 'btn-buy-auto-courier': userPurchases.auto_courier_license,
+        'btn-buy-offline-vault': userPurchases.offline_vault_24h, 'btn-buy-fresh-aroma': userPurchases.endless_aroma_boost};
+      document.querySelectorAll('#shop-modal button[onclick^="buyPlayProduct"]').forEach(button => {
+        button.disabled = true; button.textContent = active[button.id] ? 'AKTİF ✓' : 'YAKINDA'; button.style.opacity = active[button.id] ? '1' : '0.55';
+      });
+    };
     function openShopModal(e) {
+      document.querySelectorAll('#shop-modal button[onclick^="buyPlayProduct"]').forEach(button => { button.disabled = true; button.textContent = 'YAKINDA'; button.style.opacity = '0.55'; });
       if (e) e.stopPropagation();
       document.getElementById('shop-modal').style.display = 'flex';
       updateShopUI();
@@ -4332,6 +4344,129 @@ window.handleAuthSubmit = handleAuthSubmit;
     function closeStatsModal() { document.getElementById('stats-modal').style.display = 'none'; }
     window.openStatsModal = openStatsModal;
     window.closeStatsModal = closeStatsModal;
+    // --- FİNANS TABLOSU TAKİBİ VE KONTROLLERİ ---
+    const financeStats = {
+      salesIncome: 0,
+      deliveryIncome: 0,
+      bonusIncome: 0,
+      upgradeExpense: 0,
+      tierExpense: 0
+    };
+
+    function openFinanceModal(e) {
+      if (e) e.stopPropagation();
+
+      // Eğer financeStats tanımlı değilse oluştur
+      if (!window.financeStats) {
+        window.financeStats = {
+          salesIncome: 0,
+          deliveryIncome: 0,
+          bonusIncome: 0,
+          upgradeExpense: 0,
+          tierExpense: 0
+        };
+      }
+
+      const f = window.financeStats;
+      const totalIncome = f.salesIncome + f.deliveryIncome + f.bonusIncome;
+      const totalExpense = f.upgradeExpense + f.tierExpense;
+      const netProfit = totalIncome - totalExpense;
+
+      const formatFin = (num) => {
+        if (typeof formatMoney === 'function') return formatMoney(num);
+        if (num >= 1e6) return '$' + (num / 1e6).toFixed(2) + 'M';
+        if (num >= 1e3) return '$' + (num / 1e3).toFixed(1) + 'K';
+        return '$' + Number(num).toFixed(2);
+      };
+
+      const elInc = document.getElementById('fin-income');
+      const elExp = document.getElementById('fin-expense');
+      const elNet = document.getElementById('fin-net');
+
+      if (elInc) elInc.innerText = '+' + formatFin(totalIncome);
+      if (elExp) elExp.innerText = '-' + formatFin(totalExpense);
+      if (document.getElementById('fin-sales')) document.getElementById('fin-sales').innerText = formatFin(f.salesIncome);
+      if (document.getElementById('fin-delivery')) document.getElementById('fin-delivery').innerText = formatFin(f.deliveryIncome);
+      if (document.getElementById('fin-bonus')) document.getElementById('fin-bonus').innerText = formatFin(f.bonusIncome);
+      if (document.getElementById('fin-upgrades')) document.getElementById('fin-upgrades').innerText = formatFin(f.upgradeExpense);
+      if (document.getElementById('fin-tiercosts')) document.getElementById('fin-tiercosts').innerText = formatFin(f.tierExpense);
+
+      if (elNet) {
+        elNet.innerText = (netProfit >= 0 ? '+' : '') + formatFin(netProfit);
+        elNet.style.color = netProfit >= 0 ? '#00f2fe' : '#f87171';
+      }
+
+      document.getElementById('finance-modal').style.display = 'flex';
+      if (typeof playSound === 'function') playSound('puff');
+    }
+    window.openFinanceModal = openFinanceModal;
+
+    // --- FİNANS HAREKETLERİNİ KAYDEDEN YARDIMCI FONKSİYON ---
+    window.financeStats = financeStats; // Başta tanımlanan nesneyi globale bağlar
+
+    window.trackFinance = function(category, amount) {
+      if (!window.financeStats) {
+        window.financeStats = { 
+          salesIncome: 0, 
+          deliveryIncome: 0, 
+          bonusIncome: 0, 
+          upgradeExpense: 0, 
+          tierExpense: 0 
+        };
+      }
+      const val = Number(amount) || 0;
+      if (window.financeStats[category] !== undefined) {
+        window.financeStats[category] += val;
+      }
+    };
+
+    function closeFinanceModal() {
+      document.getElementById('finance-modal').style.display = 'none';
+    }
+
+    window.openFinanceModal = openFinanceModal;
+    window.closeFinanceModal = closeFinanceModal;
+
+    // Tıklamaları Ayrıştır: Paraya basınca Finans, Mahalle Ekmeğine basınca Aşamalar
+    const moneyBtnEl = document.querySelector('.money-pill');
+    if (moneyBtnEl) {
+      moneyBtnEl.style.pointerEvents = 'auto';
+      moneyBtnEl.style.cursor = 'pointer';
+      moneyBtnEl.onclick = (e) => {
+        openFinanceModal(e);
+      };
+    }
+
+    // Mahalle Ekmeği -> Pastane Aşamaları (stage-modal) Bağlantısı
+    const productBtnEl = document.querySelector('.product-badge') || 
+                         document.getElementById('product-badge-btn') || 
+                         document.querySelector('.hud-top > div:last-child');
+
+    if (productBtnEl) {
+      productBtnEl.style.pointerEvents = 'auto';
+      productBtnEl.style.cursor = 'pointer';
+      
+      productBtnEl.onclick = (e) => {
+        if (e) e.stopPropagation();
+
+        // 1. Varsa orijinal açma fonksiyonunu tetikle
+        if (typeof openStageModal === 'function') {
+          openStageModal();
+        } else if (typeof renderStages === 'function') {
+          renderStages();
+          document.getElementById('stage-modal').style.display = 'flex';
+        } else if (typeof updateStageModal === 'function') {
+          updateStageModal();
+          document.getElementById('stage-modal').style.display = 'flex';
+        } else {
+          // 2. Fonksiyon adı farklıysa doğrudan modalı aç
+          const modal = document.getElementById('stage-modal');
+          if (modal) modal.style.display = 'flex';
+        }
+
+        if (typeof playSound === 'function') playSound('puff');
+      };
+    }
 
     const stageData = [
       { svgKey: 'bread', name: 'Mahalle Fırını', detail: 'Sıcak ekmekler, ilk müşteriler ve temel üretim.', product: 'Mahalle Ekmeği', unlock: 'Başlangıç aşaması' },
@@ -4354,7 +4489,7 @@ window.handleAuthSubmit = handleAuthSubmit;
         const tier = index + 1;
         const state = tier === currentTier ? 'current' : tier > currentTier ? 'locked' : '';
         const badge = tier === currentTier ? '<div class="stage-current-badge">● MEVCUT AŞAMA</div>' : '';
-        return `<div class="stage-card ${state}"><div class="stage-icon"><span class="emoji-icon large">${GAME_SVGS[stage.svgKey] || ''}</span></div><div><h4>Aşama ${tier} · ${stage.name}</h4><p>${stage.detail}<br>Ürün: ${stage.product}<br>${stage.unlock}</p>${badge}</div></div>`;
+        return `<div class="stage-card ${state}"><div class="stage-icon"><span class="emoji-icon large">${GAME_SVGS[stage.svgKey] || ''}</span></div><div><h4>Aşama ${tier} · ${stage.name}</h4><p>${stage.detail}<br>Ürün: ${stage.product}<br>${tier === 1 ? stage.unlock : formatMoney(getUpgradeCost(upgrades[`tier${tier}`]), 0) + ' ile aç'}</p>${badge}</div></div>`;
       }).join('');
       document.getElementById('stage-modal').style.display = 'flex';
       playSound('puff');
@@ -4362,6 +4497,7 @@ window.handleAuthSubmit = handleAuthSubmit;
     function closeStageModal() { document.getElementById('stage-modal').style.display = 'none'; }
     window.openStageModal = openStageModal;
     window.closeStageModal = closeStageModal;
+    
 
     function openSettingsModal(e) {
       if (e) e.stopPropagation();
@@ -4371,54 +4507,6 @@ window.handleAuthSubmit = handleAuthSubmit;
     function closeSettingsModal() { 
       const modal = document.getElementById('settings-modal');
       if (modal) modal.style.display = 'none'; 
-    }
-
-    function relinkCtsAccount() { 
-      initFirebaseSync(); 
-      setTopBanner("Firebase senkronizasyonu başlatılıyor..."); 
-      playSound('upgrade'); 
-    }
-
-    async function disconnectCtsAccount() {
-      // 1. Firebase oturumunu kapat
-      try {
-        if (window.firebase && firebase.auth && firebase.auth()) {
-          await firebase.auth().signOut();
-        }
-      } catch (err) {
-        console.warn("Çıkış uyarısı:", err);
-      }
-
-      firebaseUser = null;
-      firebaseReady = false;
-
-      // 2. Ayarlar penceresini kapat
-      closeSettingsModal();
-
-      // 3. Auth ekranını ve giriş kartını mobil dikey düzende aç
-      const authFlow = document.getElementById('auth-flow');
-      const ctsSplash = document.getElementById('cts-splash');
-      const loginCard = document.getElementById('cts-login-card');
-
-      if (authFlow) {
-        authFlow.style.display = 'flex';
-      }
-      if (ctsSplash) {
-        ctsSplash.style.display = 'none'; // Splash beklemesini atla
-      }
-      if (loginCard) {
-        // Kartın dikey sütun (column) düzeninde görünmesini zorla
-        loginCard.style.display = 'flex';
-        loginCard.style.flexDirection = 'column';
-        loginCard.style.alignItems = 'stretch';
-        loginCard.style.maxWidth = '360px';
-        loginCard.style.width = '90%';
-        loginCard.style.margin = 'auto';
-        loginCard.style.overflowX = 'hidden';
-      }
-
-      setTopBanner("Firebase CTS Bağlantısı Kesildi!", "#ef4444");
-      playSound('puff');
     }
 
     window.openSettingsModal = openSettingsModal;
@@ -4450,6 +4538,7 @@ window.handleAuthSubmit = handleAuthSubmit;
     let currentLookAt = { x: STREET_LOOK_AT.x, y: STREET_LOOK_AT.y, z: STREET_LOOK_AT.z };
 
     function onPointerDown(event) {
+      if (!isGameActive() || event.target.closest('button, input, .game-modal, #ui-layer, #auth-flow')) return;
       // Çekmece veya modal açıksa 3D tıklamayı pas geç
       const drawer = document.getElementById('upgrade-drawer');
       if (drawer && drawer.style.display === 'flex') return;
@@ -4468,7 +4557,7 @@ window.handleAuthSubmit = handleAuthSubmit;
       raycaster.setFromCamera(mouse, camera);
 
       // 1. Önce Hediye Balonunu Kontrol Et
-      const giftHits = raycaster.intersectObjects(flyingGift.children, true);
+      const giftHits = isGiftActive && flyingGift.visible ? raycaster.intersectObjects(flyingGift.children, true) : [];
       if (giftHits.length > 0) {
         claimGift();
         return;
@@ -4485,7 +4574,8 @@ window.handleAuthSubmit = handleAuthSubmit;
 
       // 3. Dükkan İçine Yaklaşma
       if (!isInsideBakery) {
-        const intersects = raycaster.intersectObjects(bakeryGroup.children, true);
+        const target = currentTier >= 2 ? worldThemeGroup.getObjectByName('theme_bakery') : bakeryGroup;
+        const intersects = target?.visible ? raycaster.intersectObjects(target.children, true) : [];
         if (intersects.length > 0) zoomToBakery();
       }
     }
@@ -4493,6 +4583,7 @@ window.handleAuthSubmit = handleAuthSubmit;
 
     function zoomToBakery() {
       isInsideBakery = true;
+      worldThemeGroup.visible = false; bakeryGroup.visible = true;
       playSound('puff');
       document.getElementById('btn-back-street').style.display = 'block';
       gsap.to(facadeGroup.position, { y: 7, duration: 0.8, ease: "power2.in" });
@@ -4508,6 +4599,7 @@ window.handleAuthSubmit = handleAuthSubmit;
 
     window.zoomToStreet = function() {
       isInsideBakery = false;
+      worldThemeGroup.visible = true; bakeryGroup.visible = currentTier === 1;
       playSound('puff');
       document.getElementById('btn-back-street').style.display = 'none';
       facadeGroup.visible = true;
@@ -4549,12 +4641,16 @@ window.handleAuthSubmit = handleAuthSubmit;
     // =========================================================================
     let dayCycleAngle = 0;
 
-    function animate() {
+    let lastAnimationTime = performance.now();
+    function animate(now = performance.now()) {
       requestAnimationFrame(animate);
+      const frameScale = Math.min(3, Math.max(0, (now - lastAnimationTime) / (1000 / 60)));
+      lastAnimationTime = now;
+      if (!isGameActive()) return;
       camera.lookAt(currentLookAt.x, currentLookAt.y, currentLookAt.z);
       if (typeof updateCritters === 'function') updateCritters();
 
-      dayCycleAngle += 0.0004; // Daha sakin ve gerçekçi döngü hızı
+      dayCycleAngle += 0.0004 * frameScale; // Daha sakin ve gerçekçi döngü hızı
       const sunSin = Math.sin(dayCycleAngle);
       const sunCos = Math.cos(dayCycleAngle);
 
@@ -4770,7 +4866,7 @@ window.handleAuthSubmit = handleAuthSubmit;
           }
 
           // Arabayı ilerlet
-          car.group.position.x += car.speed * dir;
+          car.group.position.x += car.speed * dir * frameScale;
 
           // Kesin Fiziksel Duvar: Aynı şeritte öndekinin içine girmeyi engelle
           if (stopBoundaryX !== null) {
@@ -4783,9 +4879,9 @@ window.handleAuthSubmit = handleAuthSubmit;
             }
           }
 
-          // Ekrandan çıkınca sil
-          if (Math.abs(car.group.position.x) > 32) {
-            scene.remove(car.group);
+          // Ekrandan tamamen çıkınca sil (Kamera açısına göre kadraj dışına alındı)
+          if (Math.abs(car.group.position.x) > 55) {
+            scene.remove(car.group); disposeOwnedObject(car.group);
             cars.splice(i, 1);
           }
         }
@@ -4841,65 +4937,66 @@ window.handleAuthSubmit = handleAuthSubmit;
             }
 
           } else if (a.type === 'bird') {
-            // KUŞ: Güneşli havada kırıntı toplar, kötü havada ve gece çatı saçağına sığınır
-            if (isDayTime && !isBadWeather) {
-              if (a.state === 'hidden') {
-                a.state = 'emerge';
-                m.position.set(a.tree.x, a.tree.y, a.tree.z);
-              }
-              if (a.state === 'emerge') {
-                m.scale.lerp(new THREE.Vector3(1, 1, 1), 0.05);
-                if (m.scale.x > 0.95) a.state = 'wander';
-              }
+            // KUŞ: 3 Boyutlu Uçuş, Kanat Çırpma ve Ağaca Sığınma
+            const shouldHide = !isDayTime || isBadWeather;
+
+            if (shouldHide) {
+              a.target = { x: a.tree.x, y: a.tree.y, z: a.tree.z };
             } else {
-              a.state = 'hiding';
-              a.target.x = a.tree.x;
-              a.target.z = a.tree.z;
+              // Hedefe yaklaştığında yeni gökyüzü rotası belirle
+              const curDist = m.position.distanceTo(new THREE.Vector3(a.target.x, a.target.y, a.target.z));
+              if (curDist < 1.5) {
+                a.target = getRandomSkyCoord();
+              }
             }
+
+            const targetVec = new THREE.Vector3(a.target.x, a.target.y, a.target.z);
+            const dir = new THREE.Vector3().subVectors(targetVec, m.position);
+            const dist = dir.length();
+
+            if (dist > 0.2) {
+              dir.normalize();
+              const flySpeed = shouldHide ? 0.08 : (a.speed || 0.06);
+              m.position.addScaledVector(dir, flySpeed);
+              m.lookAt(targetVec);
+
+              // Uçarken sürekli kanat çırpma
+              const wingAngle = Math.sin(Date.now() * 0.02) * 0.45;
+              if (m.children[3]) m.children[3].rotation.z = wingAngle;
+              if (m.children[4]) m.children[4].rotation.z = -wingAngle;
+            } else if (shouldHide) {
+              // Ağaca konunca kanatları kapat
+              if (m.children[3]) m.children[3].rotation.z = 0;
+              if (m.children[4]) m.children[4].rotation.z = 0;
+            }
+            return; // Kuşların geri kalan kara hayvanı mantığına girmesini engeller
           }
 
-          // HAREKET VE HEDEF BELİRLEME
+          // KARA HAYVANLARI HAREKET VE HEDEF BELİRLEME
           if (a.state === 'wander') {
             a.timer -= 0.016;
             if (a.timer <= 0) {
-              if (a.type === 'bird') {
-                // Kuşlar başlangıç noktasının etrafında minik sekmeler yapar
-                a.target.x = a.idlePos.x + (Math.random() - 0.5) * 1.8;
-                a.target.z = a.idlePos.z + (Math.random() - 0.5) * 1.8;
-                a.timer = 1.5 + Math.random() * 2.5;
-              } else {
-                a.target.x = a.tree.x + (Math.random() - 0.5) * 4.5;
-                a.target.z = a.tree.z + (Math.random() - 0.5) * 4.5;
-                a.timer = 3 + Math.random() * 4;
-              }
+              a.target.x = a.tree.x + (Math.random() - 0.5) * 4.5;
+              a.target.z = a.tree.z + (Math.random() - 0.5) * 4.5;
+              a.timer = 3 + Math.random() * 4;
             }
           }
 
-          // HEDEFE DOĞRU HAREKET (YÜRÜME / UÇMA / SIÇRAMA)
+          // KARA HAYVANLARI HEDEFE DOĞRU HAREKET
           if (a.state === 'wander' || a.state === 'hiding') {
             const dx = a.target.x - m.position.x;
             const dz = a.target.z - m.position.z;
             const dist = Math.sqrt(dx * dx + dz * dz);
 
             if (dist > 0.12) {
-              const speed = (a.state === 'hiding') ? 0.045 : (a.type === 'bird' ? 0.025 : 0.016);
+              const speed = (a.state === 'hiding') ? 0.045 : 0.016;
               m.position.x += (dx / dist) * speed;
               m.position.z += (dz / dist) * speed;
 
-              // Bakış açısını hedefe çevirme
               m.rotation.y = THREE.MathUtils.lerp(m.rotation.y, Math.atan2(dx, dz), 0.12);
-
-              // Kuşlar için kanat çırparak sekme, kedi ve tilki için yürüyüş sekmesi
-              if (a.type === 'bird') {
-                const baseY = (a.state === 'hiding') ? a.tree.y : a.spawnY;
-                m.position.y = baseY + Math.abs(Math.sin(Date.now() * 0.014)) * 0.12;
-              } else {
-                m.position.y = Math.abs(Math.sin(Date.now() * 0.008)) * 0.06;
-              }
+              m.position.y = Math.abs(Math.sin(Date.now() * 0.008)) * 0.06;
             } else {
-              m.position.y = (a.type === 'bird') ? ((a.state === 'hiding') ? a.tree.y : a.spawnY) : 0;
-
-              // Ağaca / saçağa ulaştıysa ve kaçıyorsa görünmez olsun
+              m.position.y = 0;
               if (a.state === 'hiding') {
                 m.scale.lerp(new THREE.Vector3(0.001, 0.001, 0.001), 0.08);
                 if (m.scale.x < 0.03) a.state = 'hidden';
@@ -4959,7 +5056,7 @@ window.handleAuthSubmit = handleAuthSubmit;
       // Görseldeki 3 beyaz duman küresini (smokeParticles) rüzgar yönüne savurur
       scene.traverse(obj => {
         if (obj.name === "smoke" || (obj.isMesh && obj.geometry && obj.geometry.type === "SphereGeometry" && obj.position.y > 3.0 && obj.position.y < 5.5 && Math.abs(obj.position.x) < 2)) {
-          if (typeof isHarshWeather !== 'undefined' && isHarshWeather) {
+          if (isBadWeather) {
             obj.position.x += 0.015; // Rüzgarla sağa doğru yatış
           }
         }
@@ -5003,24 +5100,16 @@ window.handleAuthSubmit = handleAuthSubmit;
         if (currentWorldTheme === 10) object.rotation.y += 0.004;
       });
 
-      for(let i = cars.length - 1; i >= 0; i--) {
-        cars[i].group.position.x += cars[i].direction * 0.18;
-        if (cars[i].group.position.x < -28 || cars[i].group.position.x > 28) { 
-          scene.remove(cars[i].group); 
-          cars.splice(i, 1); 
-        }
-      }
-
       if (isRaining) {
         for (let i = 0; i < rainParticles.length; i++) {
           const drop = rainParticles[i];
-          drop.position.y -= 0.4;
+          drop.position.y -= 0.4 * frameScale;
           if (drop.position.y < 0) drop.position.y = 14;
         }
       }
 
       if (isGiftActive) {
-        flyingGift.position.x += 0.05;
+        flyingGift.position.x += 0.05 * frameScale;
         flyingGift.position.y = 9 + Math.sin(Date.now() * 0.003) * 0.4;
         if (flyingGift.position.x > 26) {
           flyingGift.position.x = -26;
@@ -5032,7 +5121,7 @@ window.handleAuthSubmit = handleAuthSubmit;
 
       if (gourmetCustomer) {
         if (!gourmetCustomer.claimed) {
-          gourmetCustomer.group.position.x += gourmetCustomer.speed;
+          gourmetCustomer.group.position.x += gourmetCustomer.speed * frameScale;
           if (gourmetCustomer.group.position.x > 25) { 
             scene.remove(gourmetCustomer.group); 
             gourmetCustomer = null; 
@@ -5091,7 +5180,7 @@ window.handleAuthSubmit = handleAuthSubmit;
 
         if (p.life <= 0) {
           scene.remove(p.mesh);
-          if (p.mesh.geometry) p.mesh.geometry.dispose();
+          if (p.isCash && p.mesh.material) p.mesh.material.dispose();
           dollarParticles.splice(i, 1);
         }
       }
@@ -5127,7 +5216,7 @@ window.handleAuthSubmit = handleAuthSubmit;
         if (!ped.isCustomer) {
           // Kötü havada ıslanmamak için adımlar %35 hızlanır
           const currentSpeed = isBadNow ? (ped.speed * 1.35) : ped.speed;
-          ped.group.position.x += currentSpeed * ped.dir;
+          ped.group.position.x += currentSpeed * ped.dir * frameScale;
 
           // Hızlı yürürken daha seri sekme efekti
           ped.bobble += (isBadNow ? 0.22 : 0.15);
@@ -5215,114 +5304,20 @@ window.handleAuthSubmit = handleAuthSubmit;
     
 
     // Kayıtlı lisansları yerel depolamadan yükle
-    function loadPurchases() {
-      const saved = localStorage.getItem('bakery_iap_purchases');
-      if (saved) {
-        try {
-          Object.assign(userPurchases, JSON.parse(saved));
-          applyPurchasedPerks();
-        } catch (e) {
-          console.error("Satın alım yükleme hatası:", e);
-        }
-      }
+    function loadPurchases() { /* Account-scoped snapshots restore entitlements. */ }
+    function buyPlayProduct() {
+      setTopBanner('Mağaza yakında · doğrulanmış ödeme bağlantısı henüz hazır değil.', '#475569');
+      const status = document.getElementById('shop-payment-status');
+      if (status) status.textContent = 'Bu sürümde gerçek para ile satın alma kullanılamıyor.';
     }
-
-    // Satın alma tetikleyici (TWA / Android WebView / Tarayıcı Uyumlu)
-    function buyPlayProduct(productId) {
-      if (userPurchases[productId]) {
-        alert("Bu lisansa zaten kalıcı olarak sahipsiniz!");
-        return;
-      }
-
-      // 1. TWA (Trusted Web Activity) - Digital Goods API
-      if ('getDigitalGoodsService' in window) {
-        window.getDigitalGoodsService('https://play.google.com/billing').then(service => {
-          service.getDetails([productId]).then(details => {
-            // Google Play satın alım penceresi açılır
-            onGooglePlayPurchaseSuccess(productId);
-          }).catch(() => fallbackPurchaseSimulation(productId));
-        }).catch(() => fallbackPurchaseSimulation(productId));
-      } 
-      // 2. Android WebView JavascriptInterface Köprüsü
-      else if (window.AndroidPay && typeof window.AndroidPay.launchBilling === 'function') {
-        window.AndroidPay.launchBilling(productId);
-      } 
-      // 3. Test / Sandbox Ortamı
-      else {
-        fallbackPurchaseSimulation(productId);
-      }
-    }
-
-    // Satın alım başarılı olunca çağrılan tetikleyici
-    function onGooglePlayPurchaseSuccess(productId) {
-      userPurchases[productId] = true;
-      localStorage.setItem('bakery_iap_purchases', JSON.stringify(userPurchases));
-      
-      // Mevcut kayıt motorunu tetikler (Firebase kuyruğu dahil)
-      if (typeof saveGameToCloud === 'function') {
-        saveGameToCloud();
-      }
-
-      applyPurchasedPerks();
-      if (typeof playSound === 'function') playSound('coin');
-      alert("Satın alım başarılı! Pastaneniz yeni ayrıcalıklarıyla güçlendirildi.");
-    }
-
-    // Tarayıcı test simülasyonu
-    function fallbackPurchaseSimulation(productId) {
-      const onay = confirm(`Google Play Satın Alım Testi:\n\nÜrün ID: ${productId}\nÖdemeyi onaylıyor musunuz?`);
-      if (onay) {
-        onGooglePlayPurchaseSuccess(productId);
-      }
-    }
-
-    // Ayrıcalıkları oyuna işletme fonksiyonu
+    function onGooglePlayPurchaseSuccess() { buyPlayProduct(); }
     function applyPurchasedPerks() {
-      // 1. REKLAMSIZ PASTANE:
-      if (userPurchases.no_ads_permanent) {
-        const btn = document.getElementById('btn-buy-no-ads');
-        if (btn) { btn.innerText = "AKTİF"; btn.style.background = "#475569"; btn.disabled = true; }
-        
-        // TV Sponsorluk butonunun reklam zorunluluğunu kaldırıp doğrudan ödül vermesini sağlar
-        const adBtn = document.querySelector("#card-tv-ad button, #btn-watch-ad, .shop-item-card button");
-        if (adBtn && adBtn.innerText.includes("İZLE")) {
-          adBtn.innerText = "HİBEYİ AL (REKLAMSIZ)";
-        }
-      }
-
-      // 2. OTONOM KURYE:
-      if (userPurchases.auto_courier_license) {
-        const btn = document.getElementById('btn-buy-auto-courier');
-        if (btn) { btn.innerText = "AKTİF"; btn.style.background = "#475569"; btn.disabled = true; }
-        
-        // Kurye pastane önünde beklediği an otomatik olarak tekrar sefere çıkar
-        if (!window.autoCourierInterval) {
-          window.autoCourierInterval = setInterval(() => {
-            if (typeof bikeState !== 'undefined' && !bikeState.isDelivering) {
-              if (typeof runDeliveryCycle === 'function') runDeliveryCycle();
-            }
-          }, 3000);
-        }
-      }
-
-      // 4. ÇELİK KASA (24 SAAT PASİF LİMİT):
-      if (userPurchases.offline_vault_24h) {
-        const btn = document.getElementById('btn-buy-offline-vault');
-        if (btn) { btn.innerText = "AKTİF"; btn.style.background = "#475569"; btn.disabled = true; }
-        window.MAX_OFFLINE_HOURS = 24;
-      }
-
-      // 6. SONSUZ AROMA ŞİŞESİ:
-      if (userPurchases.endless_aroma_boost) {
-        const btn = document.getElementById('btn-buy-fresh-aroma');
-        if (btn) { btn.innerText = "AKTİF"; btn.style.background = "#475569"; btn.disabled = true; }
-        window.aromaCooldownSeconds = 15;
-        window.aromaDurationSeconds = 40;
-      }
+      clearInterval(window.autoCourierInterval); window.autoCourierInterval = null;
+      if (userPurchases.auto_courier_license) window.autoCourierInterval = setInterval(() => { if (isGameActive() && !bikeState.isDelivering) runDeliveryCycle(); }, 1000);
+      window.MAX_OFFLINE_HOURS = userPurchases.offline_vault_24h ? 24 : 4;
+      updateShopUI();
     }
 
-    // Oyun yüklendiğinde satın alımları kontrol et
-    window.addEventListener('load', loadPurchases);
   </script>
 </body>
 </html>
