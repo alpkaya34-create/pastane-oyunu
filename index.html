@@ -1320,6 +1320,54 @@
         </div>
       </div>
     </div>
+
+    <div id="coop-modal" class="game-modal" onclick="closeCoopModal()">
+        <div class="game-modal-card progress-card coop-card custom-scroll" onclick="event.stopPropagation()">
+          <div class="progress-heading">
+            <h3>Arkadaşlar & Ekip Görevleri</h3>
+            <button aria-label="Kapat" onclick="closeCoopModal()">✕</button>
+          </div>
+          <p class="progress-intro">Arkadaş kodunu paylaş, arkadaşını ekle ve pastanelerinizi birlikte büyütün.</p>
+          <div class="coop-section">
+            <h4>Senin arkadaş kodun</h4>
+            <div class="coop-row">
+              <input id="coop-name-input" class="coop-field" maxlength="20" placeholder="Oyuncu adın" aria-label="Oyuncu adın">
+              <button class="coop-action" onclick="saveCoopProfile()">KAYDET</button>
+            </div>
+            <div class="coop-row">
+              <strong id="coop-own-code" style="color:#fef08a; font-size:12px; flex:1;">Hesap bekleniyor</strong>
+              <button class="coop-action" onclick="copyCoopCode()">KOPYALA</button>
+            </div>
+          </div>
+          <div class="coop-section">
+            <h4>Arkadaş ekle</h4>
+            <div class="coop-row">
+              <input id="coop-friend-code" class="coop-field" maxlength="20" placeholder="Örn. PST-12AB34CD" aria-label="Arkadaş kodu">
+              <button class="coop-action" onclick="addCoopFriend()">EKLE</button>
+            </div>
+            <div id="coop-friend-list" class="coop-muted">Henüz arkadaş eklenmedi.</div>
+          </div>
+          <div class="coop-section">
+            <div class="coop-board-heading">
+              <div><h4>Şeflerin görev panosu</h4><small>Yeni teklifler her 6 saatte yenilenir</small></div>
+              <span id="coop-board-timer" class="coop-refresh-badge">--:--:--</span>
+            </div>
+            <label for="coop-friend-picker" class="coop-muted">Davet edeceğin arkadaş</label>
+            <select id="coop-friend-picker" class="coop-field" aria-label="Davet edeceğin arkadaş"></select>
+            <div id="coop-challenge-board" class="coop-board"></div>
+            <div id="coop-invite-list" class="coop-muted">Gelen görev davetleri burada görünür.</div>
+          </div>
+          <div class="coop-section">
+            <h4>Canlı görevler</h4>
+            <div id="coop-mission-list" class="coop-muted">Henüz ortak görev yok.</div>
+          </div>
+          <div class="coop-section">
+            <h4>Kazanılan başarımlar & aroma kuponları</h4>
+            <div id="coop-awards" class="coop-muted">Henüz ortak başarı yok.</div>
+          </div>
+          <div id="coop-status" role="status" aria-live="polite"></div>
+      </div>
+    </div>
   </div>
 
   <script src="js/session.js"></script>
@@ -1566,7 +1614,8 @@ try {
       totalMoneyEarned: 0,
       customersServed: 0,
       breadsBaked: 0,
-      deliveriesDone: 0
+      deliveriesDone: 0,
+      aromaUses: 0
     };
 
     const defaultUpgrades = {
@@ -4113,6 +4162,7 @@ playSound('coin');
     function triggerAromaBoost(e) {
       if (e) e.stopPropagation();
       if (!isGameActive()) return;
+      stats.aromaUses++;
       const aromaGeneration = sessionGeneration;
       playSound('puff');
       triggerHaptic('light');
@@ -4160,7 +4210,8 @@ playSound('coin');
             const candidateIndex = pedestrians.indexOf(candidate);
             if (candidateIndex > -1) pedestrians.splice(candidateIndex, 1);
             if (aromaGeneration !== sessionGeneration || !isGameActive()) return;
-            const earn = upgrades.aroma.power * rushMultiplier * getTierMultiplier() * comboMultiplier * weatherDemandMultiplier * (isVip ? 1.5 : 1.0);
+            const aromaRewardMultiplier = window.BakeryProgress?.consumeCoopAromaToken() ? 3 : 1;
+            const earn = upgrades.aroma.power * rushMultiplier * getTierMultiplier() * comboMultiplier * weatherDemandMultiplier * (isVip ? 1.5 : 1.0) * aromaRewardMultiplier;
             addMoney(earn, -1.8, 2.0, 2.2);
             stats.customersServed++;
             playSound('coin');
@@ -4170,7 +4221,8 @@ playSound('coin');
           }
         });
       } else {
-        addMoney(upgrades.aroma.power * rushMultiplier * getTierMultiplier() * comboMultiplier * weatherDemandMultiplier * (isVip ? 1.5 : 1.0), 0, 2.0, 0);
+        const aromaRewardMultiplier = window.BakeryProgress?.consumeCoopAromaToken() ? 3 : 1;
+        addMoney(upgrades.aroma.power * rushMultiplier * getTierMultiplier() * comboMultiplier * weatherDemandMultiplier * (isVip ? 1.5 : 1.0) * aromaRewardMultiplier, 0, 2.0, 0);
         stats.customersServed++;
         playSound('coin');
       }
@@ -5283,6 +5335,542 @@ playSound('coin');
       object.castShadow = true;
       object.receiveShadow = true;
     });
+
+    const COOP_DIFFICULTIES = {
+      marathon: {label: '1 GÜN', durationMs: 86400000, multiplier: 1, reward: 75000, aromaTokens: 6},
+      legendary: {label: '3 GÜN', durationMs: 259200000, multiplier: 2.5, reward: 500000, aromaTokens: 15},
+      seasonal: {label: '7 GÜN', durationMs: 604800000, multiplier: 5, reward: 2000000, aromaTokens: 30}
+    };
+    const COOP_METRICS = {
+      customersServed: {label: 'müşteriye servis', icon: '🥐'},
+      breadsBaked: {label: 'ürün pişir', icon: '🍞'},
+      deliveriesDone: {label: 'kurye teslimatı tamamla', icon: '🛵'},
+      totalMoneyEarned: {label: 'gelir kazan', icon: '🪙'},
+      aromaUses: {label: 'aroma dokunuşu yap', icon: '🌸'}
+    };
+    const COOP_MISSION_ARCHETYPES = [
+      {id:'dawn-oven',title:'Şafak Vardiyası',description:'Gün doğmadan fırınları doldur, mahalleyi doyur.',icon:'🌅',color:'#f59e0b',objectives:[['breadsBaked',9000],['customersServed',420]]},
+      {id:'golden-street',title:'Altın Sokak Şenliği',description:'Sokak şenliğinde tezgâhı ve kasayı birlikte büyütün.',icon:'🎪',color:'#fb923c',objectives:[['customersServed',500],['totalMoneyEarned',180000]]},
+      {id:'courier-crown',title:'Kurye Tacı',description:'Mahallenin tüm siparişlerini zamanında ulaştırın.',icon:'👑',color:'#38bdf8',objectives:[['deliveriesDone',420],['breadsBaked',6500]]},
+      {id:'aroma-parade',title:'Aroma Geçidi',description:'Aroma dokunuşlarıyla müşteri akınını başlatın.',icon:'🌸',color:'#f472b6',objectives:[['aromaUses',750],['customersServed',350]]},
+      {id:'butter-mountain',title:'Tereyağı Dağı',description:'Fırından çıkan ürünlerle büyük bir ziyafet hazırlayın.',icon:'🧈',color:'#facc15',objectives:[['breadsBaked',14000],['deliveriesDone',240]]},
+      {id:'night-market',title:'Gece Pazarı',description:'Gece boyunca siparişleri ve geliri zirveye taşıyın.',icon:'🌙',color:'#818cf8',objectives:[['deliveriesDone',360],['totalMoneyEarned',240000]]},
+      {id:'sweet-record',title:'Tatlı Rekoru',description:'Birlikte yeni bir müşteri ve üretim rekoru kırın.',icon:'🏆',color:'#f97316',objectives:[['customersServed',720],['breadsBaked',8200]]},
+      {id:'pink-cloud',title:'Pembe Bulut Pastanesi',description:'Mahalleye bol aroma ve taptaze ürün dağıtın.',icon:'☁️',color:'#e879f9',objectives:[['aromaUses',900],['breadsBaked',7200]]},
+      {id:'delivery-fleet',title:'Altın Kurye Filosu',description:'Kurye filosunu yoğun sipariş temposunda çalıştırın.',icon:'🛵',color:'#22d3ee',objectives:[['deliveriesDone',560],['customersServed',300]]},
+      {id:'cash-register',title:'Kasa Şampiyonları',description:'Satışları büyütürken fırınları da boş bırakmayın.',icon:'💰',color:'#34d399',objectives:[['totalMoneyEarned',320000],['breadsBaked',5200]]},
+      {id:'festival-table',title:'Mahalle Sofrası',description:'Büyük sofraya ürün yetiştirip yüzlerce misafiri ağırlayın.',icon:'🍰',color:'#fb7185',objectives:[['breadsBaked',11000],['customersServed',560]]},
+      {id:'rose-rush',title:'Gül Kokulu İzdiham',description:'Aroma serisiyle misafirleri ve teslimatları peş peşe karşılayın.',icon:'🌹',color:'#f43f5e',objectives:[['aromaUses',680],['deliveriesDone',300]]},
+      {id:'city-bakery',title:'Şehir Fırını',description:'Şehrin dört bir yanına üretim ve teslimat yapın.',icon:'🏙️',color:'#60a5fa',objectives:[['breadsBaked',16000],['deliveriesDone',500]]},
+      {id:'honey-market',title:'Bal ve Bereket',description:'Tatlı satışlarla kasayı doldurup yeni misafirler kazanın.',icon:'🍯',color:'#fbbf24',objectives:[['totalMoneyEarned',420000],['customersServed',460]]},
+      {id:'combo-masters',title:'Aroma Ustaları',description:'Düzenli aroma dokunuşları ve servislerle ekibinizi kanıtlayın.',icon:'✨',color:'#c084fc',objectives:[['aromaUses',1100],['customersServed',500]]},
+      {id:'express-route',title:'Ekspres Rota',description:'Hızlı teslimatları yüksek satışla birleştirin.',icon:'⚡',color:'#38bdf8',objectives:[['deliveriesDone',680],['totalMoneyEarned',280000]]},
+      {id:'oven-chorus',title:'Fırınların Senfonisi',description:'Kesintisiz üretimle vitrinleri günlerce dolu tutun.',icon:'🎼',color:'#facc15',objectives:[['breadsBaked',20000],['aromaUses',500]]},
+      {id:'birthday-cakes',title:'Bin Mumlu Kutlama',description:'Kutlama pastalarını üretin, misafirleri ve kasayı büyütün.',icon:'🎂',color:'#f472b6',objectives:[['customersServed',850],['totalMoneyEarned',360000]]},
+      {id:'blue-ribbon',title:'Mavi Kurdele',description:'Örnek servis kalitesiyle kurye ağını da zirveye çıkarın.',icon:'🎗️',color:'#60a5fa',objectives:[['customersServed',640],['deliveriesDone',420]]},
+      {id:'sugar-storm',title:'Şeker Fırtınası',description:'Ürün fırtınası yaratın ve aroma ile tempoyu koruyun.',icon:'🍭',color:'#e879f9',objectives:[['breadsBaked',12500],['aromaUses',820]]},
+      {id:'merchant-guild',title:'Esnaf Loncası',description:'Yüksek gelir ve güvenilir teslimatla loncaya katılın.',icon:'🪙',color:'#4ade80',objectives:[['totalMoneyEarned',520000],['deliveriesDone',300]]},
+      {id:'breakfast-wave',title:'Kahvaltı Dalgası',description:'Sabah siparişlerine yetişip fırınları tam kapasite çalıştırın.',icon:'🥯',color:'#f59e0b',objectives:[['customersServed',460],['breadsBaked',18000]]},
+      {id:'perfume-lane',title:'Kokulu Cadde',description:'Aroma izini sokağa yayın, satışları da peşinden getirin.',icon:'🧁',color:'#f472b6',objectives:[['aromaUses',1250],['totalMoneyEarned',300000]]},
+      {id:'last-mile',title:'Son Kilometre',description:'Teslimat ağını genişletin, her sipariş için üretim yapın.',icon:'📦',color:'#22d3ee',objectives:[['deliveriesDone',760],['breadsBaked',9500]]},
+      {id:'grand-opening',title:'Büyük Açılış',description:'Yeni şubenin açılışını yoğun servis ve bereketle kutlayın.',icon:'🎉',color:'#fb923c',objectives:[['customersServed',1000],['totalMoneyEarned',480000]]},
+      {id:'rose-delivery',title:'Gül Kurye Seferi',description:'Aromalı vitrinleri doldurun ve siparişleri dağıtın.',icon:'🌺',color:'#fb7185',objectives:[['aromaUses',980],['deliveriesDone',520]]},
+      {id:'bakery-marathon',title:'Fırın Maratonu',description:'Uzun vardiyada üretim ve servis hedeflerini birlikte tamamlayın.',icon:'🏃',color:'#f97316',objectives:[['breadsBaked',24000],['customersServed',700]]},
+      {id:'coin-fountain',title:'Bozuk Para Şelalesi',description:'Gelir akışını ve teslimat zincirini kesintisiz sürdürün.',icon:'⛲',color:'#34d399',objectives:[['totalMoneyEarned',650000],['deliveriesDone',460]]},
+      {id:'sugar-route',title:'Şekerli Rota',description:'Tatlı üretimini aroma serisiyle güçlendirip müşteriye ulaştırın.',icon:'🧭',color:'#c084fc',objectives:[['breadsBaked',17500],['aromaUses',1050]]},
+      {id:'platinum-window',title:'Platin Vitrin',description:'Vitrini doldurun, misafirleri ağırlayın ve yüksek satış yapın.',icon:'💎',color:'#2dd4bf',objectives:[['customersServed',920],['breadsBaked',15000],['totalMoneyEarned',500000]]}
+    ];
+    const COOP_ROTATION_MS = 6 * 60 * 60 * 1000;
+    const COOP_ROTATION_SLOTS = 28;
+    function getCoopObjectives(challenge) {
+      if (Array.isArray(challenge?.objectives)) {
+        return challenge.objectives.filter(objective =>
+          objective && COOP_METRICS[objective.metric] && Number.isFinite(Number(objective.target)) && Number(objective.target) > 0
+        ).map(objective => ({metric: objective.metric, target: Number(objective.target)}));
+      }
+      return COOP_METRICS[challenge?.metric] && Number(challenge?.target) > 0
+        ? [{metric: challenge.metric, target: Number(challenge.target)}]
+        : [];
+    }
+    function getCoopMetricProgress(room, uid, metric) {
+      const progress = room.progress?.[uid];
+      if (typeof progress === 'number') {
+        return getCoopObjectives(room.challenge).length === 1 ? Math.max(0, progress) : 0;
+      }
+      return Math.max(0, Number(progress?.[metric]) || 0);
+    }
+    function getCoopObjectiveProgress(room, metric) {
+      return Object.keys(room.participants || {}).reduce((sum, uid) => sum + getCoopMetricProgress(room, uid, metric), 0);
+    }
+    function isCoopChallengeComplete(room) {
+      const objectives = getCoopObjectives(room.challenge);
+      return objectives.length > 0 && objectives.every(objective =>
+        getCoopObjectiveProgress(room, objective.metric) >= objective.target
+      );
+    }
+    function coopTargetLabel(metric, target) {
+      return metric === 'totalMoneyEarned'
+        ? formatMoney(target, 0)
+        : `${Math.ceil(target).toLocaleString('tr-TR')} ${COOP_METRICS[metric].label}`;
+    }
+    function getCoopWeeklyDeck(week) {
+      let seed = (Math.imul(week + 1, 0x45d9f3b) ^ 0x5f3759df) >>> 0;
+      const random = () => {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+      const deck = [...COOP_MISSION_ARCHETYPES];
+      for (let index = deck.length - 1; index > 0; index--) {
+        const swapIndex = Math.floor(random() * (index + 1));
+        [deck[index], deck[swapIndex]] = [deck[swapIndex], deck[index]];
+      }
+      return deck;
+    }
+    let coopState = null;
+    let coopBoardPeriod = -1;
+    let coopOffers = [];
+    let coopSelectedFriendUid = '';
+    function setCoopStatus(message, isError = false) {
+      const el = document.getElementById('coop-status');
+      if (el) { el.textContent = message; el.style.color = isError ? '#fb7185' : '#94a3b8'; }
+    }
+    function escapeCoopText(value) {
+      return String(value || '').replace(/[&<>"']/g, char => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[char]));
+    }
+    function getCoopOffers() {
+      const period = Math.floor(Date.now() / COOP_ROTATION_MS);
+      if (period === coopBoardPeriod) return coopOffers;
+      coopBoardPeriod = period;
+      const week = Math.floor(period / COOP_ROTATION_SLOTS);
+      const slot = period % COOP_ROTATION_SLOTS;
+      const deck = getCoopWeeklyDeck(week);
+      coopOffers = Object.entries(COOP_DIFFICULTIES).map(([difficulty, settings], difficultyIndex) => {
+        const archetype = deck[(slot + difficultyIndex * 10) % deck.length];
+        const objectives = archetype.objectives.map(([metric, baseTarget]) => ({
+          metric, target: Math.ceil(baseTarget * settings.multiplier)
+        }));
+        return {
+          ...settings,
+          id: `${period}-${difficulty}-${archetype.id}`,
+          difficulty,
+          title: archetype.title,
+          description: archetype.description,
+          icon: archetype.icon,
+          color: archetype.color,
+          objectives,
+          achievement: `🤝 ${archetype.title} · ${difficulty === 'marathon' ? 'Maraton' : difficulty === 'legendary' ? 'Efsane' : 'Sezon Ustası'}`
+        };
+      });
+      return coopOffers;
+    }
+    function formatCoopDuration(milliseconds) {
+      const totalSeconds = Math.max(0, Math.ceil(milliseconds / 1000));
+      if (totalSeconds >= 86400) {
+        const days = Math.floor(totalSeconds / 86400);
+        const hours = Math.floor(totalSeconds % 86400 / 3600);
+        return hours ? `${days} gün ${hours} sa` : `${days} gün`;
+      }
+      if (totalSeconds >= 3600) return `${Math.floor(totalSeconds / 3600)} sa`;
+      return `${Math.ceil(totalSeconds / 60)} dk`;
+    }
+    function formatCoopRemaining(seconds) {
+      const total = Math.max(0, Math.floor(seconds));
+      if (total >= 86400) return `${Math.floor(total / 86400)} gün ${Math.floor(total % 86400 / 3600)} sa`;
+      if (total >= 3600) return `${Math.floor(total / 3600)} sa ${Math.floor(total % 3600 / 60)} dk`;
+      if (total >= 60) return `${Math.floor(total / 60)} dk ${total % 60} sn`;
+      return `${total} sn`;
+    }
+    function closeCoopListeners() {
+      if (!coopState) return;
+      coopState.refs.forEach(({ref, callback}) => ref.off('value', callback));
+      coopState.roomRefs.forEach(({ref, callback}) => ref.off('value', callback));
+      coopState = null;
+    }
+    function openCoopModal(event) {
+      event?.stopPropagation();
+      document.getElementById('coop-modal').style.display = 'flex';
+      if (coopState && firebaseUser && coopState.uid === firebaseUser.uid && !coopState.ready) closeCoopListeners();
+      initializeCoopSocial();
+      renderCoopPanel();
+    }
+    function closeCoopModal() { document.getElementById('coop-modal').style.display = 'none'; }
+    window.openCoopModal = openCoopModal;
+    window.closeCoopModal = closeCoopModal;
+
+    function renderCoopPanel() {
+      const friendList = document.getElementById('coop-friend-list');
+      const inviteList = document.getElementById('coop-invite-list');
+      const friendPicker = document.getElementById('coop-friend-picker');
+      const ownCode = document.getElementById('coop-own-code');
+      const nameInput = document.getElementById('coop-name-input');
+      const invitationRows = [];
+      const friendRows = [];
+      const friendOptions = [];
+      const selectedFriendUid = coopSelectedFriendUid || friendPicker.value;
+      if (coopState) {
+        ownCode.textContent = coopState.code || 'Kod hazırlanıyor…';
+        if (document.activeElement !== nameInput) nameInput.value = coopState.profile.name || '';
+        Object.entries(coopState.friends || {}).forEach(([uid, friend]) => {
+          if (!friend || uid === coopState.uid) return;
+          const name = escapeCoopText(friend.name || 'Pastane şefi');
+          friendRows.push(`<div class="coop-item"><strong>${name}</strong><br><small>${escapeCoopText(friend.code || '')}</small></div>`);
+          friendOptions.push(`<option value="${escapeCoopText(uid)}">${name}</option>`);
+        });
+        Object.entries(coopState.invites || {}).forEach(([id, invite]) => {
+          if (!invite || invite.status !== 'pending' || invite.recipientUid !== coopState.uid) return;
+          const targets = getCoopObjectives(invite).map(objective => `${COOP_METRICS[objective.metric].icon} ${coopTargetLabel(objective.metric, objective.target)}`).join(' · ');
+          invitationRows.push(`<div class="coop-item"><strong>${escapeCoopText(invite.senderName || 'Bir arkadaşın')} seni davet ediyor</strong><br><small>${escapeCoopText(COOP_DIFFICULTIES[invite.difficulty]?.label || 'Ortak')} · ${formatCoopDuration(Number(invite.durationMs) || 0)} · ${escapeCoopText(targets || 'hedef')} · +${formatMoney(Number(invite.reward) || 0, 0)} · 🌸 ${Number(invite.aromaTokens) || 0}</small><div class="coop-row"><button class="coop-action" data-coop-action="accept" data-id="${escapeCoopText(id)}">KABUL ET</button><button class="coop-action" data-coop-action="decline" data-id="${escapeCoopText(id)}">REDDET</button></div></div>`);
+        });
+      } else {
+        ownCode.textContent = 'Hesap bekleniyor';
+      }
+      friendPicker.innerHTML = friendOptions.length
+        ? friendOptions.join('')
+        : '<option value="">Önce çevrimiçi arkadaş ekle</option>';
+      friendPicker.disabled = friendOptions.length === 0;
+      if (friendOptions.some(option => option.includes(`value="${selectedFriendUid}"`))) friendPicker.value = selectedFriendUid;
+      coopSelectedFriendUid = friendPicker.value;
+      friendList.innerHTML = friendRows.length ? friendRows.join('') : 'Henüz arkadaş eklenmedi.';
+      inviteList.innerHTML = invitationRows.length ? invitationRows.join('') : 'Gelen görev davetleri burada görünür.';
+      const awards = window.BakeryProgress?.getCoopAwards();
+      const achievements = awards?.achievements || [];
+      document.getElementById('coop-awards').textContent = achievements.length
+        ? `${achievements.join(' · ')} · Aroma kuponu: ${awards.aromaTokens || 0}`
+        : `Henüz ortak başarı yok. · Aroma kuponu: ${awards?.aromaTokens || 0}`;
+      renderCoopBoard();
+      renderCoopMissions();
+    }
+
+    function renderCoopBoard() {
+      const board = document.getElementById('coop-challenge-board');
+      if (!board) return;
+      const offers = getCoopOffers();
+      const canInvite = Boolean(coopState?.ready && coopState.friends && Object.keys(coopState.friends).length);
+      board.innerHTML = offers.map(offer => {
+        const objectives = offer.objectives.map(objective =>
+          `<span class="coop-objective-chip">${COOP_METRICS[objective.metric].icon} ${coopTargetLabel(objective.metric, objective.target)}</span>`
+        ).join('');
+        const durationLabel = formatCoopDuration(offer.durationMs);
+        return `<article class="coop-challenge" data-longhaul="true" data-duration="${offer.durationMs}" style="--challenge-color:${offer.color}"><div class="coop-challenge-top"><div class="coop-challenge-art"><span class="coop-challenge-icon">${offer.icon}</span><span class="coop-difficulty-pill">${offer.label}</span></div><span class="coop-prize">⏱ ${durationLabel}</span></div><h5>${offer.title}</h5><p>${offer.description}</p><div class="coop-objective-chips">${objectives}</div><div class="coop-prize-row"><span class="coop-prize">🪙 +${formatMoney(offer.reward, 0)}</span><span class="coop-prize aroma">🌸 ${offer.aromaTokens} aroma kuponu</span></div><button class="coop-invite-offer" data-coop-action="invite-offer" data-offer="${offer.id}" ${canInvite ? '' : 'disabled'}>ARKADAŞINI DAVET ET&nbsp; ↗</button></article>`;
+      }).join('');
+      updateCoopBoardClock();
+    }
+
+    function updateCoopBoardClock() {
+      const timer = document.getElementById('coop-board-timer');
+      if (!timer) return;
+      const now = Date.now();
+      const period = Math.floor(now / COOP_ROTATION_MS);
+      if (period !== coopBoardPeriod) {
+        coopBoardPeriod = -1;
+        if (document.getElementById('coop-modal')?.style.display === 'flex') renderCoopBoard();
+      }
+      const remaining = Math.max(0, Math.ceil(((period + 1) * COOP_ROTATION_MS - now) / 1000));
+      const hours = Math.floor(remaining / 3600);
+      const minutes = Math.floor((remaining % 3600) / 60);
+      const seconds = remaining % 60;
+      timer.textContent = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    }
+
+    function renderCoopMissions() {
+      const list = document.getElementById('coop-mission-list');
+      const rooms = coopState ? Object.values(coopState.rooms || {}).filter(Boolean).slice(-5).reverse() : [];
+      if (!rooms.length) { list.innerHTML = 'Henüz ortak görev yok.'; return; }
+      list.innerHTML = rooms.map(room => {
+        const challenge = room.challenge || {};
+        const objectives = getCoopObjectives(challenge);
+        if (!objectives.length) return '';
+        const objectiveRows = objectives.map(objective => {
+          const total = getCoopObjectiveProgress(room, objective.metric);
+          const progress = Math.min(objective.target, total);
+          const percent = Math.min(100, total / objective.target * 100);
+          return `<div class="coop-objective-progress"><small>${COOP_METRICS[objective.metric].icon} ${escapeCoopText(COOP_METRICS[objective.metric].label)} · ${escapeCoopText(coopTargetLabel(objective.metric, progress))} / ${escapeCoopText(coopTargetLabel(objective.metric, objective.target))}</small><progress class="coop-progress" value="${progress}" max="${objective.target}" aria-label="${escapeCoopText(COOP_METRICS[objective.metric].label)} ilerlemesi"></progress><small>${Math.floor(percent)}%</small></div>`;
+        }).join('');
+        const remaining = Math.max(0, Math.ceil((Number(room.endsAt) - Date.now()) / 1000));
+        const members = Object.entries(room.participants || {}).map(([uid, member]) => {
+          const memberProgress = objectives.map(objective =>
+            `${COOP_METRICS[objective.metric].icon} ${Math.floor(getCoopMetricProgress(room, uid, objective.metric)).toLocaleString('tr-TR')}`
+          ).join(' · ');
+          return `${escapeCoopText(member.name || 'Şef')}: ${memberProgress}`;
+        }).join(' · ');
+        const status = room.status === 'active' ? `Kalan süre ${formatCoopRemaining(remaining)}` :
+          room.status === 'complete' ? 'Tamamlandı · ödüller hesabına eklendi' : room.status === 'expired' ? 'Süre doldu · görev tamamlanamadı' : 'Görev kapandı';
+        const completion = objectives.filter(objective => getCoopObjectiveProgress(room, objective.metric) >= objective.target).length;
+        return `<div class="coop-item"><strong>${escapeCoopText(challenge.achievement || 'Ekip görevi')}</strong><small style="display:block">${escapeCoopText(status)} · ${completion}/${objectives.length} hedef</small>${objectiveRows}<small style="display:block">${members}</small></div>`;
+      }).join('');
+    }
+
+    async function initializeCoopSocial() {
+      if (!gameSessionReady) { setCoopStatus('Önce oyuna giriş yap.'); return false; }
+      if (!firebaseReady || !firebaseDb || !firebaseUser) {
+        setCoopStatus('Arkadaşlar ve ortak görevler için çevrimiçi hesabına giriş yapmalısın.', true);
+        return false;
+      }
+      if (coopState?.uid === firebaseUser.uid) return coopState.ready === true;
+      closeCoopListeners();
+      const uid = firebaseUser.uid;
+      const code = `PST-${uid.slice(-10).toUpperCase()}`;
+      coopState = {uid, code, profile: {}, friends: {}, invites: {}, rooms: {}, refs: [], roomRefs: new Map(), metricBaseline: {}, ready: false};
+      const profileRef = firebaseDb.ref(`socialProfiles/${uid}`);
+      try {
+        const snapshot = await profileRef.once('value');
+        if (coopState?.uid !== uid) return false;
+        const existing = snapshot.val() || {};
+        coopState.profile = {
+          name: typeof existing.name === 'string' ? existing.name : `Şef ${uid.slice(0, 5)}`,
+          code
+        };
+        const codeResult = await firebaseDb.ref(`friendCodes/${code}`).transaction(current => current == null || current === uid ? uid : undefined);
+        if (!codeResult.committed) throw new Error('Arkadaş kodu çakıştı; tekrar giriş yaparak yeniden dene.');
+        await profileRef.set({...coopState.profile, updatedAt: Date.now()});
+        if (coopState?.uid !== uid) return false;
+        const listen = (ref, callback) => {
+          const error = errorInfo => setCoopStatus(`Arkadaş ağına erişilemedi: ${errorInfo.message || 'Firebase kurallarını kontrol et.'}`, true);
+          ref.on('value', callback, error);
+          coopState.refs.push({ref, callback});
+        };
+        listen(firebaseDb.ref(`socialProfiles/${uid}`), value => {
+          coopState.profile = {...coopState.profile, ...(value.val() || {})};
+          renderCoopPanel();
+        });
+        listen(firebaseDb.ref(`friendships/${uid}`), value => {
+          coopState.friends = value.val() || {};
+          renderCoopPanel();
+        });
+        listen(firebaseDb.ref(`coopInvites/${uid}`), value => {
+          coopState.invites = value.val() || {};
+          renderCoopPanel();
+        });
+        listen(firebaseDb.ref(`coopPlayers/${uid}`), value => {
+          const roomIds = Object.keys(value.val() || {});
+          roomIds.forEach(listenCoopRoom);
+        });
+        coopState.ready = true;
+        setCoopStatus('Çevrimiçi arkadaş ağına bağlandın.');
+        renderCoopPanel();
+        return true;
+      } catch (error) {
+        setCoopStatus(`Arkadaş ağı kurulamadı: ${error.message || 'Firebase erişim kurallarını kontrol et.'}`, true);
+        return false;
+      }
+    }
+
+    function listenCoopRoom(roomId) {
+      if (!coopState || coopState.roomRefs.has(roomId)) return;
+      const ref = firebaseDb.ref(`coopRooms/${roomId}`);
+      const callback = snapshot => {
+        const room = snapshot.val();
+        if (!coopState) return;
+        if (room) {
+          room.id = roomId;
+          coopState.rooms[roomId] = room;
+          if (coopState.metricBaseline[roomId] === undefined) {
+            coopState.metricBaseline[roomId] = Object.fromEntries(
+              getCoopObjectives(room.challenge).map(objective => [objective.metric, Math.max(0, Number(stats[objective.metric]) || 0)])
+            );
+          }
+          if (room.status === 'complete') window.BakeryProgress?.claimCoopReward(room);
+        } else {
+          delete coopState.rooms[roomId];
+        }
+        renderCoopMissions();
+      };
+      const onError = errorInfo => setCoopStatus(`Ortak görev okunamadı: ${errorInfo.message || 'Firebase kurallarını kontrol et.'}`, true);
+      ref.on('value', callback, onError);
+      coopState.roomRefs.set(roomId, {ref, callback});
+    }
+
+    async function addCoopFriend() {
+      if (!await initializeCoopSocial() || !coopState || !firebaseReady) return;
+      const code = document.getElementById('coop-friend-code').value.trim().toUpperCase();
+      if (!/^PST-[A-Z0-9_-]{10}$/.test(code)) { setCoopStatus('Geçerli bir PST arkadaş kodu gir.', true); return; }
+      try {
+        const lookup = await firebaseDb.ref(`friendCodes/${code}`).once('value');
+        const friendUid = lookup.val();
+        if (!friendUid) { setCoopStatus('Bu kodla eşleşen oyuncu bulunamadı.', true); return; }
+        if (friendUid === coopState.uid) { setCoopStatus('Kendi hesabını arkadaş ekleyemezsin.', true); return; }
+        const profileSnapshot = await firebaseDb.ref(`socialProfiles/${friendUid}`).once('value');
+        const profile = profileSnapshot.val();
+        if (!profile || typeof profile.name !== 'string') { setCoopStatus('Oyuncu profili bulunamadı.', true); return; }
+        await firebaseDb.ref(`friendships/${coopState.uid}/${friendUid}`).set({name: profile.name, code: profile.code || code, addedAt: Date.now()});
+        document.getElementById('coop-friend-code').value = '';
+        setCoopStatus(`${profile.name} arkadaş listene eklendi.`);
+      } catch (error) {
+        setCoopStatus(`Arkadaş eklenemedi: ${error.message || 'Firebase erişim kurallarını kontrol et.'}`, true);
+      }
+    }
+    window.addCoopFriend = addCoopFriend;
+
+    async function saveCoopProfile() {
+      if (!await initializeCoopSocial() || !coopState || !firebaseReady) return;
+      const name = document.getElementById('coop-name-input').value.trim().slice(0, 20);
+      if (name.length < 2) { setCoopStatus('Oyuncu adı en az 2 karakter olmalı.', true); return; }
+      try {
+        await firebaseDb.ref(`socialProfiles/${coopState.uid}`).set({name, code: coopState.code, updatedAt: Date.now()});
+        coopState.profile.name = name;
+        setCoopStatus('Oyuncu adın kaydedildi.');
+        renderCoopPanel();
+      } catch (error) {
+        setCoopStatus(`Oyuncu adı kaydedilemedi: ${error.message || 'Firebase erişim kurallarını kontrol et.'}`, true);
+      }
+    }
+    window.saveCoopProfile = saveCoopProfile;
+
+    async function copyCoopCode() {
+      if (!coopState?.code) { setCoopStatus('Arkadaş kodun hesap bağlantısı kurulduğunda görünür.'); return; }
+      try {
+        await navigator.clipboard.writeText(coopState.code);
+        setCoopStatus('Arkadaş kodun panoya kopyalandı.');
+      } catch (error) {
+        setCoopStatus(`Kodun: ${coopState.code} · Otomatik kopyalama desteklenmiyor.`, true);
+      }
+    }
+    window.copyCoopCode = copyCoopCode;
+
+    async function sendCoopInvite(friendUid, offerId) {
+      if (!coopState || !firebaseReady) return;
+      const offer = getCoopOffers().find(candidate => candidate.id === offerId);
+      const friend = coopState.friends[friendUid];
+      if (!offer || !friend) { setCoopStatus('Görev panosundan bir teklif ve arkadaş seç.', true); return; }
+      const inviteRef = firebaseDb.ref(`coopInvites/${friendUid}`).push();
+      const invite = {
+        senderUid: coopState.uid, recipientUid: friendUid, senderName: coopState.profile.name,
+        offerId: offer.id, difficulty: offer.difficulty, objectives: offer.objectives,
+        durationMs: offer.durationMs,
+        reward: offer.reward, aromaTokens: offer.aromaTokens,
+        achievement: offer.achievement, status: 'pending', createdAt: Date.now()
+      };
+      try {
+        await inviteRef.set(invite);
+        setCoopStatus(`${friend.name} oyuncusuna görev daveti gönderildi.`);
+      } catch (error) {
+        setCoopStatus(`Davet gönderilemedi: ${error.message || 'Firebase erişim kurallarını kontrol et.'}`, true);
+      }
+    }
+
+    async function acceptCoopInvite(inviteId) {
+      if (!coopState || !firebaseReady) return;
+      const invite = coopState.invites[inviteId];
+      if (!invite || invite.status !== 'pending' || invite.recipientUid !== coopState.uid) return;
+      if (Date.now() - Number(invite.createdAt) > 48 * 60 * 60 * 1000) { setCoopStatus('Bu davetin süresi dolmuş.', true); return; }
+      const objectives = getCoopObjectives(invite);
+      if (!objectives.length) { setCoopStatus('Davetin görev hedefleri geçersiz.', true); return; }
+      const roomRef = firebaseDb.ref('coopRooms').push();
+      const roomId = roomRef.key;
+      if (!roomId) { setCoopStatus('Ortak görev odası oluşturulamadı.', true); return; }
+      const challenge = {
+        achievement: invite.achievement, difficulty: invite.difficulty,
+        objectives, durationMs: Number(invite.durationMs),
+        reward: Number(invite.reward), aromaTokens: Number(invite.aromaTokens)
+      };
+      const now = Date.now();
+      const room = {
+        inviteId,
+        inviteRecipientUid: coopState.uid,
+        inviteSenderUid: invite.senderUid,
+        participants: {
+          [invite.senderUid]: {name: invite.senderName || 'Pastane şefi'},
+          [coopState.uid]: {name: coopState.profile.name || 'Pastane şefi'}
+        },
+        challenge,
+        progress: {
+          [invite.senderUid]: Object.fromEntries(objectives.map(objective => [objective.metric, 0])),
+          [coopState.uid]: Object.fromEntries(objectives.map(objective => [objective.metric, 0]))
+        },
+        status: 'active', startedAt: now, endsAt: now + challenge.durationMs
+      };
+      const updates = {};
+      updates[`coopRooms/${roomId}`] = room;
+      updates[`coopInvites/${coopState.uid}/${inviteId}/status`] = 'accepted';
+      updates[`coopInvites/${coopState.uid}/${inviteId}/roomId`] = roomId;
+      try {
+        await firebaseDb.ref().update(updates);
+        await firebaseDb.ref().update({
+          [`coopPlayers/${invite.senderUid}/${roomId}`]: true,
+          [`coopPlayers/${coopState.uid}/${roomId}`]: true
+        });
+        setCoopStatus('Görev başladı! İkiniz de oynadıkça ilerleme canlı güncellenir.');
+      } catch (error) {
+        setCoopStatus(`Görev başlatılamadı: ${error.message || 'Firebase erişim kurallarını kontrol et.'}`, true);
+      }
+    }
+
+    async function declineCoopInvite(inviteId) {
+      if (!coopState || !firebaseReady) return;
+      try {
+        await firebaseDb.ref(`coopInvites/${coopState.uid}/${inviteId}/status`).set('declined');
+        setCoopStatus('Davet reddedildi.');
+      } catch (error) {
+        setCoopStatus(`Davet güncellenemedi: ${error.message || 'Firebase erişim kurallarını kontrol et.'}`, true);
+      }
+    }
+
+    async function updateCoopProgress() {
+      if (!coopState || !firebaseReady || !gameSessionReady) return;
+      for (const [roomId, room] of Object.entries(coopState.rooms)) {
+        if (room.status !== 'active') continue;
+        const objectives = getCoopObjectives(room.challenge);
+        if (!objectives.length) continue;
+        const legacyProgress = !Array.isArray(room.challenge?.objectives);
+        const baseline = coopState.metricBaseline[roomId] || (coopState.metricBaseline[roomId] = {});
+        for (const objective of objectives) {
+          const current = Math.max(0, Number(stats[objective.metric]) || 0);
+          const previous = baseline[objective.metric] ?? current;
+          const delta = Math.max(0, current - previous);
+          baseline[objective.metric] = current;
+          if (delta <= 0) continue;
+          const progressPath = legacyProgress
+            ? `coopRooms/${roomId}/progress/${coopState.uid}`
+            : `coopRooms/${roomId}/progress/${coopState.uid}/${objective.metric}`;
+          try {
+            const progressRef = firebaseDb.ref(progressPath);
+            const result = await progressRef.transaction(value => Math.min(objective.target, (Number(value) || 0) + delta));
+            const savedProgress = Number(result.snapshot.val()) || 0;
+            room.progress = {
+              ...room.progress,
+              [coopState.uid]: legacyProgress
+                ? savedProgress
+                : {...(room.progress?.[coopState.uid] || {}), [objective.metric]: savedProgress}
+            };
+          } catch (error) {
+            setCoopStatus(`Görev ilerlemesi kaydedilemedi: ${error.message || 'Firebase erişim kurallarını kontrol et.'}`, true);
+          }
+        }
+        if (isCoopChallengeComplete(room) || Date.now() >= Number(room.endsAt)) {
+          const roomRef = firebaseDb.ref(`coopRooms/${roomId}`);
+          try {
+            const nextStatus = isCoopChallengeComplete(room) ? 'complete' : 'expired';
+            const statusResult = await roomRef.child('status').transaction(status =>
+              status === 'active' ? nextStatus : undefined
+            );
+            if (statusResult.committed) {
+              await roomRef.child('finishedAt').set(Date.now());
+            }
+          } catch (error) {
+            setCoopStatus(`Görev durumu güncellenemedi: ${error.message || 'Firebase erişim kurallarını kontrol et.'}`, true);
+          }
+        }
+      }
+      renderCoopMissions();
+    }
+
+    document.getElementById('coop-modal').addEventListener('click', event => {
+      const button = event.target.closest('[data-coop-action]');
+      if (!button) return;
+      const {coopAction, id, offer} = button.dataset;
+      if (coopAction === 'invite-offer') sendCoopInvite(document.getElementById('coop-friend-picker').value, offer);
+      if (coopAction === 'accept') acceptCoopInvite(id);
+      if (coopAction === 'decline') declineCoopInvite(id);
+    });
+    document.getElementById('coop-friend-picker').addEventListener('change', event => { coopSelectedFriendUid = event.target.value; });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) initializeCoopSocial(); });
+    window.CoOp = {reset: closeCoopListeners};
+    setInterval(() => {
+      if (!gameSessionReady) return;
+      initializeCoopSocial();
+      updateCoopProgress();
+      updateCoopBoardClock();
+    }, 1000);
 
     // Başlangıç Yüklemesi
     updateUI();
