@@ -1472,6 +1472,7 @@
             <h3>Arkadaşlar & Ekip Görevleri</h3>
             <button aria-label="Kapat" onclick="closeCoopModal()">✕</button>
           </div>
+          <div id="coop-status" role="status" aria-live="polite" style="position:sticky; top:0; z-index:20; display:none; padding:8px 12px; margin-bottom:10px; border-radius:10px; font-size:12px; font-weight:800; background:rgba(15,23,42,0.95); border:1px solid rgba(56,189,248,0.45); box-shadow:0 4px 12px rgba(0,0,0,0.45);"></div>
           <p class="progress-intro">Arkadaş kodunu paylaş, arkadaşını ekle ve pastanelerinizi birlikte büyütün.</p>
           <div class="coop-section">
             <h4>Senin arkadaş kodun</h4>
@@ -1481,7 +1482,7 @@
             </div>
             <div class="coop-row">
               <strong id="coop-own-code" style="color:#fef08a; font-size:12px; flex:1;">Hesap bekleniyor</strong>
-              <button class="coop-action" onclick="copyCoopCode()">KOPYALA</button>
+              <button class="coop-action" onclick="copyCoopCode(event)">KOPYALA</button>
             </div>
           </div>
           <div class="coop-section">
@@ -1510,7 +1511,6 @@
             <h4>Kazanılan başarımlar & aroma kuponları</h4>
             <div id="coop-awards" class="coop-muted">Henüz ortak başarı yok.</div>
           </div>
-          <div id="coop-status" role="status" aria-live="polite"></div>
       </div>
     </div>
   </div>
@@ -6204,7 +6204,18 @@ playSound('coin');
     let coopSelectedFriendUid = '';
     function setCoopStatus(message, isError = false) {
       const el = document.getElementById('coop-status');
-      if (el) { el.textContent = message; el.style.color = isError ? '#fb7185' : '#94a3b8'; }
+      if (el) {
+        if (!message) {
+          el.style.display = 'none';
+          el.textContent = '';
+        } else {
+          el.style.display = 'block';
+          el.textContent = (isError ? '⚠️ ' : '✓ ') + message;
+          el.style.color = isError ? '#fecdd3' : '#bbf7d0';
+          el.style.background = isError ? 'rgba(136, 19, 55, 0.92)' : 'rgba(6, 78, 59, 0.92)';
+          el.style.borderColor = isError ? 'rgba(251, 113, 133, 0.6)' : 'rgba(52, 211, 153, 0.6)';
+        }
+      }
     }
     function escapeCoopText(value) {
       return String(value || '').replace(/[&<>"']/g, char => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[char]));
@@ -6488,25 +6499,57 @@ playSound('coin');
     }
     window.saveCoopProfile = saveCoopProfile;
 
-    async function copyCoopCode() {
-      if (!coopState?.code) { setCoopStatus('Arkadaş kodun hesap bağlantısı kurulduğunda görünür.'); return; }
+    async function copyCoopCode(ev) {
+      if (!coopState?.code) { setCoopStatus('Arkadaş kodun hesap bağlantısı kurulduğunda görünür.', true); return; }
+      const btn = ev?.currentTarget || document.querySelector('[onclick*="copyCoopCode"]');
+      let copied = false;
       try {
-        await navigator.clipboard.writeText(coopState.code);
-        setCoopStatus('Arkadaş kodun panoya kopyalandı.');
-      } catch (error) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(coopState.code);
+          copied = true;
+        }
+      } catch (_) {}
+      if (!copied) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = coopState.code;
+          ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          copied = document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (_) {}
+      }
+      if (copied) {
+        setCoopStatus(`Arkadaş kodun kopyalandı: ${coopState.code}`);
+        if (btn) {
+          const prev = btn.textContent;
+          btn.textContent = '✓ KOPYALANDI';
+          setTimeout(() => { btn.textContent = prev; }, 1800);
+        }
+      } else {
         setCoopStatus(`Kodun: ${coopState.code} · Otomatik kopyalama desteklenmiyor.`, true);
       }
     }
     window.copyCoopCode = copyCoopCode;
 
-    async function sendCoopInvite(friendUid, offerId) {
-      if (!coopState || !firebaseReady) return;
+    async function sendCoopInvite(friendUid, offerId, buttonEl) {
+      if (!coopState || !firebaseReady) {
+        setCoopStatus('Önce çevrimiçi hesabına giriş yapmalısın.', true);
+        return;
+      }
+      const targetUid = friendUid || coopSelectedFriendUid || Object.keys(coopState.friends || {})[0];
       const offer = getCoopOffers().find(candidate => candidate.id === offerId);
-      const friend = coopState.friends[friendUid];
-      if (!offer || !friend) { setCoopStatus('Görev panosundan bir teklif ve arkadaş seç.', true); return; }
-      const inviteRef = firebaseDb.ref(`coopInvites/${friendUid}`).push();
+      const friend = targetUid ? coopState.friends?.[targetUid] : null;
+      if (!offer || !friend) {
+        setCoopStatus('Önce arkadaş listenden davet edilecek bir arkadaş seç.', true);
+        return;
+      }
+      const prevText = buttonEl ? buttonEl.textContent : '';
+      if (buttonEl) { buttonEl.disabled = true; buttonEl.textContent = 'GÖNDERİLİYOR...'; }
+      const inviteRef = firebaseDb.ref(`coopInvites/${targetUid}`).push();
       const invite = {
-        senderUid: coopState.uid, recipientUid: friendUid, senderName: coopState.profile.name,
+        senderUid: coopState.uid, recipientUid: targetUid, senderName: coopState.profile?.name || 'Pastane Şefi',
         offerId: offer.id, difficulty: offer.difficulty, objectives: offer.objectives,
         durationMs: offer.durationMs,
         reward: offer.reward, aromaTokens: offer.aromaTokens,
@@ -6514,9 +6557,15 @@ playSound('coin');
       };
       try {
         await inviteRef.set(invite);
-        setCoopStatus(`${friend.name} oyuncusuna görev daveti gönderildi.`);
+        setCoopStatus(`${friend.name} oyuncusuna "${offer.title}" daveti gönderildi!`);
+        if (typeof setTopBanner === 'function') setTopBanner(`${friend.name} oyuncusuna ekip daveti gönderildi!`, '#047857');
+        if (buttonEl) {
+          buttonEl.textContent = '✓ DAVET GÖNDERİLDİ';
+          setTimeout(() => { buttonEl.disabled = false; buttonEl.textContent = prevText; }, 2200);
+        }
       } catch (error) {
         setCoopStatus(`Davet gönderilemedi: ${error.message || 'Firebase erişim kurallarını kontrol et.'}`, true);
+        if (buttonEl) { buttonEl.disabled = false; buttonEl.textContent = prevText; }
       }
     }
 
@@ -6630,7 +6679,7 @@ playSound('coin');
       const button = event.target.closest('[data-coop-action]');
       if (!button) return;
       const {coopAction, id, offer} = button.dataset;
-      if (coopAction === 'invite-offer') sendCoopInvite(document.getElementById('coop-friend-picker').value, offer);
+      if (coopAction === 'invite-offer') sendCoopInvite(document.getElementById('coop-friend-picker').value, offer, button);
       if (coopAction === 'accept') acceptCoopInvite(id);
       if (coopAction === 'decline') declineCoopInvite(id);
     });
