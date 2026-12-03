@@ -2048,12 +2048,12 @@ const userPurchases = {
       new THREE.BoxGeometry(6.2, 1.35, 0.18),
       new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(tSignCanvas) })
     );
-    tSignBoard.position.set(0, 3.35, 1.55);
-    tSignBoard.rotation.set(-0.28, Math.PI / 5, 0);
+    tSignBoard.position.set(0, 3.65, -1.65);
+    tSignBoard.rotation.set(-0.22, 0, 0);
     trophyShowcaseGroup.add(tSignBoard);
     [-1.8, 1.8].forEach(px => {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.9, 8), new THREE.MeshLambertMaterial({ color: 0x475569 }));
-      post.position.set(px, 1.45, 1.55); trophyShowcaseGroup.add(post);
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.2, 8), new THREE.MeshLambertMaterial({ color: 0x475569 }));
+      post.position.set(px, 1.6, -1.65); trophyShowcaseGroup.add(post);
     });
 
     // 4 Ayrı Kategori Kupası Vitrini (Her biri Bronz -> Gümüş -> Altın -> Elmas gelişir)
@@ -6296,7 +6296,8 @@ playSound('coin');
         Object.entries(coopState.friends || {}).forEach(([uid, friend]) => {
           if (!friend || uid === coopState.uid) return;
           const name = escapeCoopText(friend.name || 'Pastane şefi');
-          friendRows.push(`<div class="coop-item"><strong>${name}</strong><br><small>${escapeCoopText(friend.code || '')}</small></div>`);
+          const isSel = uid === selectedFriendUid;
+          friendRows.push(`<div class="coop-item" style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><div><strong>${name}</strong><br><small>${escapeCoopText(friend.code || '')}</small></div><div style="display:flex; gap:6px;"><button class="coop-action" data-coop-action="select-friend" data-id="${escapeCoopText(uid)}" style="padding:5px 8px; font-size:10px; ${isSel ? 'background:#0ea5e9;color:#fff;' : ''}">${isSel ? '✓ SEÇİLİ' : 'SEÇ'}</button><button class="coop-action" data-coop-action="remove-friend" data-id="${escapeCoopText(uid)}" style="padding:5px 8px; font-size:10px; background:rgba(244,63,94,0.2); color:#fda4af; border-color:rgba(244,63,94,0.4);">SİL</button></div></div>`);
           friendOptions.push(`<option value="${escapeCoopText(uid)}">${name}</option>`);
         });
         Object.entries(coopState.invites || {}).forEach(([id, invite]) => {
@@ -6314,7 +6315,8 @@ playSound('coin');
       if (friendOptions.some(option => option.includes(`value="${selectedFriendUid}"`))) friendPicker.value = selectedFriendUid;
       coopSelectedFriendUid = friendPicker.value;
       friendList.innerHTML = friendRows.length ? friendRows.join('') : 'Henüz arkadaş eklenmedi.';
-      inviteList.innerHTML = invitationRows.length ? invitationRows.join('') : 'Gelen görev davetleri burada görünür.';
+      const sentRows = (coopState?.sentInvites || []).map(s => `<div class="coop-item" style="border-color:rgba(56,189,248,0.35);"><strong>📤 ${escapeCoopText(s.friendName)}</strong> · <small>${escapeCoopText(s.title)} (Bekliyor)</small></div>`);
+      inviteList.innerHTML = (invitationRows.length ? invitationRows.join('') : 'Gelen görev davetleri burada görünür.') + (sentRows.length ? '<div style="margin-top:8px;">' + sentRows.join('') + '</div>' : '');
       const awards = window.BakeryProgress?.getCoopAwards();
       const achievements = awards?.achievements || [];
       document.getElementById('coop-awards').textContent = achievements.length
@@ -6557,8 +6559,12 @@ playSound('coin');
       };
       try {
         await inviteRef.set(invite);
+        if (!coopState.sentInvites) coopState.sentInvites = [];
+        coopState.sentInvites.unshift({ friendName: friend.name, title: offer.title, at: Date.now() });
+        coopState.sentInvites = coopState.sentInvites.slice(0, 5);
         setCoopStatus(`${friend.name} oyuncusuna "${offer.title}" daveti gönderildi!`);
         if (typeof setTopBanner === 'function') setTopBanner(`${friend.name} oyuncusuna ekip daveti gönderildi!`, '#047857');
+        renderCoopPanel();
         if (buttonEl) {
           buttonEl.textContent = '✓ DAVET GÖNDERİLDİ';
           setTimeout(() => { buttonEl.disabled = false; buttonEl.textContent = prevText; }, 2200);
@@ -6675,13 +6681,27 @@ playSound('coin');
       renderCoopMissions();
     }
 
-    document.getElementById('coop-modal').addEventListener('click', event => {
+    (document.querySelector('#coop-modal .coop-card') || document.getElementById('coop-modal')).addEventListener('click', event => {
       const button = event.target.closest('[data-coop-action]');
       if (!button) return;
       const {coopAction, id, offer} = button.dataset;
       if (coopAction === 'invite-offer') sendCoopInvite(document.getElementById('coop-friend-picker').value, offer, button);
       if (coopAction === 'accept') acceptCoopInvite(id);
       if (coopAction === 'decline') declineCoopInvite(id);
+      if (coopAction === 'select-friend') {
+        coopSelectedFriendUid = id;
+        const picker = document.getElementById('coop-friend-picker');
+        if (picker) picker.value = id;
+        setCoopStatus('Arkadaş seçildi! Aşağıdan görev seçip davet gönderebilirsin.');
+        renderCoopPanel();
+      }
+      if (coopAction === 'remove-friend') {
+        if (coopState && firebaseReady && id) {
+          firebaseDb.ref(`friendships/${coopState.uid}/${id}`).remove()
+            .then(() => setCoopStatus('Arkadaş listeden kaldırıldı.'))
+            .catch(err => setCoopStatus(`Silinemedi: ${err.message || 'Hata'}`, true));
+        }
+      }
     });
     document.getElementById('coop-friend-picker').addEventListener('change', event => { coopSelectedFriendUid = event.target.value; });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) initializeCoopSocial(); });
