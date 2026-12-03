@@ -2228,6 +2228,66 @@ const userPurchases = {
     createOak(2, -10, 1.2);
     createPine(5, -11);
     createOak(8, -9, 1.3);
+
+    // GENİŞLETİLMİŞ AĞAÇLANDIRMA & ÇEVRE DETAYLARI
+    function createBush(x, z, color = 0x22c55e, s = 1) {
+      const b = new THREE.Group();
+      const mat = new THREE.MeshLambertMaterial({ color });
+      [[0, 0.35, 0, 0.45], [-0.32, 0.26, 0.12, 0.32], [0.3, 0.28, -0.1, 0.34]].forEach(([bx, by, bz, r]) => {
+        const m = new THREE.Mesh(new THREE.DodecahedronGeometry(r * s, 0), mat);
+        m.position.set(bx * s, by * s, bz * s); b.add(m);
+      });
+      b.position.set(x, 0, z); scene.add(b);
+      if (typeof normalWorldObjects !== 'undefined') normalWorldObjects.push(b);
+    }
+    function createBoulder(x, z, s = 1) {
+      const r = new THREE.Mesh(new THREE.DodecahedronGeometry(0.55 * s, 0), new THREE.MeshLambertMaterial({ color: 0x64748b }));
+      r.position.set(x, 0.25 * s, z); r.scale.set(1.2, 0.75, 1); scene.add(r);
+      if (typeof normalWorldObjects !== 'undefined') normalWorldObjects.push(r);
+    }
+    function createCafeTable(x, z, umbColor = 0xef4444) {
+      const g = new THREE.Group();
+      const tbl = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.08, 10), new THREE.MeshLambertMaterial({ color: 0xfef3c7 }));
+      tbl.position.y = 0.72; g.add(tbl);
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.72, 6), new THREE.MeshLambertMaterial({ color: 0x78350f }));
+      leg.position.y = 0.36; g.add(leg);
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.5, 6), new THREE.MeshLambertMaterial({ color: 0x475569 }));
+      pole.position.y = 1.4; g.add(pole);
+      const umb = new THREE.Mesh(new THREE.ConeGeometry(0.95, 0.45, 8), new THREE.MeshLambertMaterial({ color: umbColor }));
+      umb.position.y = 2.15; g.add(umb);
+      g.position.set(x, 0, z); scene.add(g);
+      if (typeof normalWorldObjects !== 'undefined') normalWorldObjects.push(g);
+    }
+    function createCrateStack(x, z) {
+      const g = new THREE.Group();
+      const mat = new THREE.MeshLambertMaterial({ color: 0xb45309 });
+      [[0, 0.3, 0], [0.62, 0.3, 0.1], [0.28, 0.85, 0.04]].forEach(([cx, cy, cz]) => {
+        const c = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.55), mat);
+        c.position.set(cx, cy, cz); g.add(c);
+      });
+      g.position.set(x, 0, z); scene.add(g);
+      if (typeof normalWorldObjects !== 'undefined') normalWorldObjects.push(g);
+    }
+
+    // Dış orman ve çevre ağaçlandırması
+    [
+      [-24, -14], [-21, -8], [-25, -2], [-20, 4], [-23, 12], [-18, 18], [-24, 22],
+      [16, -13], [21, -9], [19, -2], [24, 4], [18, 12], [23, 18], [16, 22],
+      [-15, 22], [-9, 23], [-2, 22], [5, 23], [11, 21], [-22, -20], [-12, -19], [0, -19], [12, -19], [22, -18]
+    ].forEach(([tx, tz], idx) => {
+      if (idx % 2 === 0) createPine(tx, tz);
+      else createOak(tx, tz, 1.05 + (idx % 3) * 0.18);
+    });
+
+    // Çalılar, kayalar, bahçe masaları ve depo sandıkları
+    [[-16, -2], [-15, 1.5], [-6.5, -6.8], [5.5, -6.5], [14.5, -4], [14.2, 2.5], [-13, 14.5], [6.5, 14.5], [-9.5, 19.5], [3.5, 19.5]].forEach(([bx, bz], i) => {
+      createBush(bx, bz, i % 3 === 0 ? 0x16a34a : 0x22c55e, 0.9 + (i % 2) * 0.25);
+    });
+    [[-17.5, 2.5], [15.5, -7.5], [-14.5, 18.5], [12.5, 17.5]].forEach(([rx, rz], i) => createBoulder(rx, rz, 0.9 + (i % 2) * 0.4));
+    createCafeTable(-5.3, 1.6, 0xef4444);
+    createCafeTable(-6.8, 1.2, 0xf59e0b);
+    createCrateStack(12.2, 0.2);
+    createCrateStack(12.6, 1.6);
     createPine(11, -11);
     createOak(14, -10, 1.4);
     createPine(17, -12);
@@ -2779,7 +2839,6 @@ for (let i = 0; i < 6; i++) {
       groundMat.color.setHex(themes.ground);
       roadMat.color.setHex(themes.road);
       curbMat.color.setHex(themes.curb);
-      // Tüm aşamalarda ana kampüs (yol, silolar, kargo hangarı, kupa reyonu, ağaçlar, müşteriler, kurye ve trafik) görünür ve canlı kalır!
       bakeryGroup.visible = true;
       worldThemeGroup.visible = !isInsideBakery;
       normalWorldObjects.forEach(object => { object.visible = true; });
@@ -2788,44 +2847,97 @@ for (let i = 0; i < 6; i++) {
       pedestrians.forEach(person => { person.group.visible = true; });
       cars.forEach(traffic => { traffic.group.visible = true; });
       if (tier === 2) {
-        for (let i = 0; i < 6; i++) addThemeMesh(new THREE.CylinderGeometry(0.15, 0.22, 2.8, 8), new THREE.MeshLambertMaterial({ color: 0x10b981 }), { x: -15 + i * 6, y: 1.4, z: -5 });
-        for (let i = 0; i < 3; i++) addThemeMesh(new THREE.CylinderGeometry(0.65, 0.8, 0.18, 12), new THREE.MeshLambertMaterial({ color: 0x94a3b8 }), { x: -10 + i * 10, y: 0.25, z: 4.5 });
+        // Mint Kruvasan: Zümrüt kristaller, çeşmeler ve nane kemerleri
+        [[-18, -10], [-16, 15], [16, -10], [17, 14], [0, -16], [-10, 21], [10, 21]].forEach(([cx, cz]) => {
+          addThemeMesh(new THREE.ConeGeometry(0.75, 2.8, 6), new THREE.MeshLambertMaterial({ color: 0x10b981, emissive: 0x059669, emissiveIntensity: 0.25 }), { x: cx, y: 1.4, z: cz });
+          addThemeMesh(new THREE.ConeGeometry(0.45, 1.8, 6), new THREE.MeshLambertMaterial({ color: 0x6ee7b7 }), { x: cx + 0.65, y: 0.9, z: cz + 0.4 });
+        });
+        [[-16, 2], [15, 12]].forEach(([fx, fz]) => {
+          addThemeMesh(new THREE.CylinderGeometry(1.4, 1.6, 0.35, 14), new THREE.MeshLambertMaterial({ color: 0xe2e8f0 }), { x: fx, y: 0.2, z: fz });
+          addThemeMesh(new THREE.CylinderGeometry(1.1, 1.1, 0.2, 14), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }), { x: fx, y: 0.32, z: fz });
+          addThemeMesh(new THREE.CylinderGeometry(0.25, 0.35, 1.2, 10), new THREE.MeshLambertMaterial({ color: 0xf8fafc }), { x: fx, y: 0.85, z: fz });
+        });
       } else if (tier === 3) {
-        for (let i = 0; i < 5; i++) addThemeMesh(new THREE.TorusGeometry(0.6, 0.12, 8, 16), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }), { x: -14 + i * 7, y: 2 + i % 2, z: -5 }, { x: Math.PI / 2, y: 0, z: 0 });
-        addThemeMesh(new THREE.BoxGeometry(42, 0.16, 0.16), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }), { x: 0, y: 5.5, z: 5.5 });
-        for (let i = 0; i < 5; i++) addThemeMesh(new THREE.SphereGeometry(0.28, 10, 8), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }), { x: -16 + i * 8, y: 5.1, z: 5.5 });
+        // Altın Çörek: Altın kemerler, ışıklı fener sütunları ve altın heykeller
+        [-16, 16].forEach(x => {
+          addThemeMesh(new THREE.TorusGeometry(2.2, 0.22, 8, 24, Math.PI), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }), { x, y: 0.2, z: 14 });
+        });
+        [[-18, -12], [-6, -15], [6, -15], [18, -12], [-17, 19], [16, 19]].forEach(([lx, lz]) => {
+          addThemeMesh(new THREE.CylinderGeometry(0.22, 0.34, 3.6, 8), new THREE.MeshLambertMaterial({ color: 0x92400e }), { x: lx, y: 1.8, z: lz });
+          addThemeMesh(new THREE.OctahedronGeometry(0.55, 0), new THREE.MeshBasicMaterial({ color: 0xfef08a }), { x: lx, y: 4.0, z: lz });
+        });
       } else if (tier === 4) {
-        for (let i = 0; i < 8; i++) addThemeMesh(new THREE.SphereGeometry(0.12, 8, 6), new THREE.MeshBasicMaterial({ color: 0x00f2fe }), { x: (i - 4) * 4, y: 3 + i % 3, z: -5 });
-        [-12, 12].forEach(x => { addThemeMesh(new THREE.CylinderGeometry(0.18, 0.35, 6, 8), new THREE.MeshBasicMaterial({ color: 0x00f2fe }), { x, y: 3, z: 4 }); addThemeMesh(new THREE.TorusGeometry(0.9, 0.1, 8, 20), new THREE.MeshBasicMaterial({ color: 0xf0abfc }), { x, y: 5.5, z: 4 }, { x: Math.PI / 2, y: 0, z: 0 }); });
+        // Siber Neon: Çevre neon gökdelenleri, siber ağaçlar ve hologram halkaları
+        [[-20, -14, 7], [-14, -17, 9], [14, -17, 8], [20, -13, 10], [-21, 14, 7], [19, 15, 8]].forEach(([bx, bz, h], idx) => {
+          addThemeMesh(new THREE.BoxGeometry(2.4, h, 2.4), new THREE.MeshLambertMaterial({ color: 0x1e1b4b }), { x: bx, y: h / 2, z: bz });
+          addThemeMesh(new THREE.BoxGeometry(2.5, 0.25, 2.5), new THREE.MeshBasicMaterial({ color: idx % 2 ? 0x00f2fe : 0xf0abfc }), { x: bx, y: h - 0.6, z: bz });
+          addThemeMesh(new THREE.BoxGeometry(2.5, 0.18, 2.5), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }), { x: bx, y: h * 0.5, z: bz });
+        });
+        [[-16, 1], [16, -2], [-13, 19], [12, 19]].forEach(([x, z]) => {
+          addThemeMesh(new THREE.CylinderGeometry(0.18, 0.35, 5.2, 8), new THREE.MeshBasicMaterial({ color: 0x00f2fe }), { x, y: 2.6, z });
+          addThemeMesh(new THREE.TorusGeometry(0.95, 0.1, 8, 20), new THREE.MeshBasicMaterial({ color: 0xf0abfc }), { x, y: 4.8, z }, { x: Math.PI / 2, y: 0, z: 0 });
+        });
       } else if (tier === 5) {
-        for (let i = 0; i < 5; i++) addThemeMesh(new THREE.TorusGeometry(0.8, 0.12, 8, 16), new THREE.MeshBasicMaterial({ color: 0xf0abfc }), { x: -14 + i * 7, y: 5, z: -5 }, { x: Math.PI / 2, y: i * 0.3, z: 0 });
-        addThemeMesh(new THREE.SphereGeometry(1.5, 12, 8), new THREE.MeshBasicMaterial({ color: 0xa855f7 }), { x: -11, y: 7, z: -6 });
-        addThemeMesh(new THREE.TorusGeometry(2, 0.12, 8, 20), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }), { x: -11, y: 7, z: -6 }, { x: Math.PI / 2, y: 0.3, z: 0 });
+        // Kozmik: Halkalı gezegenler, mor kristal dikilitaşlar ve nebula küreleri
+        addThemeMesh(new THREE.SphereGeometry(2.2, 16, 12), new THREE.MeshBasicMaterial({ color: 0xa855f7 }), { x: -16, y: 8.5, z: -13 });
+        addThemeMesh(new THREE.TorusGeometry(3.2, 0.18, 8, 24), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }), { x: -16, y: 8.5, z: -13 }, { x: Math.PI / 2.4, y: 0.3, z: 0 });
+        addThemeMesh(new THREE.SphereGeometry(1.4, 14, 10), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }), { x: 17, y: 7.5, z: -12 });
+        [[-19, -9], [-18, 15], [18, -8], [17, 16], [0, -17], [-11, 21], [11, 21]].forEach(([mx, mz]) => {
+          addThemeMesh(new THREE.ConeGeometry(0.65, 4.2, 5), new THREE.MeshBasicMaterial({ color: 0xe879f9 }), { x: mx, y: 2.1, z: mz });
+        });
       } else if (tier === 6) {
-        for (let i = 0; i < 7; i++) addThemeMesh(new THREE.ConeGeometry(1.8 + i % 3, 3 + i % 2, 8), new THREE.MeshLambertMaterial({ color: 0xf59e0b }), { x: -15 + i * 5, y: 1, z: -5 + (i % 2) * 2 });
-        for (let i = 0; i < 8; i++) addThemeMesh(new THREE.CylinderGeometry(0.18, 0.28, 1.8 + i % 2, 8), new THREE.MeshLambertMaterial({ color: 0x15803d }), { x: -18 + i * 5, y: 0.9, z: 1.5 + (i % 2) * 2 });
-        createCamel(-10, 3.2, 1); createCamel(10, 2.5, -1);
+        // Çöl: Piramitler, kum tepeleri, palmiye ağaçları, kaktüsler ve develer
+        [[-19, -14, 4.5], [18, -14, 5.2], [-20, 17, 3.6]].forEach(([px, pz, s]) => {
+          addThemeMesh(new THREE.ConeGeometry(s, s * 1.1, 4), new THREE.MeshLambertMaterial({ color: 0xd97706 }), { x: px, y: s * 0.55, z: pz }, { x: 0, y: Math.PI / 4, z: 0 });
+        });
+        [[-16, -8], [-17, 14], [16, -7], [17, 14], [-9, 21], [9, 21]].forEach(([tx, tz]) => {
+          addThemeMesh(new THREE.CylinderGeometry(0.14, 0.22, 3.0, 6), new THREE.MeshLambertMaterial({ color: 0x78350f }), { x: tx, y: 1.5, z: tz });
+          addThemeMesh(new THREE.ConeGeometry(1.2, 0.7, 6), new THREE.MeshLambertMaterial({ color: 0x15803d }), { x: tx, y: 3.1, z: tz });
+        });
+        [[-15, 1], [15, 2], [-13, 18], [13, 18]].forEach(([cx, cz]) => {
+          addThemeMesh(new THREE.CylinderGeometry(0.18, 0.24, 2.0, 8), new THREE.MeshLambertMaterial({ color: 0x16a34a }), { x: cx, y: 1.0, z: cz });
+        });
+        createCamel(-16, 12, 1); createCamel(15, 13, -1);
       } else if (tier === 7) {
-        addThemeMesh(new THREE.CylinderGeometry(10, 10, 0.15, 32), new THREE.MeshPhongMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72 }), { x: 0, y: 0.15, z: -2 });
-        for (let i = 0; i < 8; i++) addThemeMesh(new THREE.ConeGeometry(0.35, 2.2, 6), new THREE.MeshLambertMaterial({ color: 0x14b8a6 }), { x: -18 + i * 5, y: 1, z: -5 + (i % 3) });
-        createDiver(-8, 2.2); createDiver(9, 2.8);
+        // Okyanus: Mercan resifleri, deniz yosunları, dev inci kabukları ve dalgıçlar
+        [[-18, -10], [-17, 15], [17, -10], [18, 14], [-10, 21], [10, 21], [0, -16]].forEach(([kx, kz], i) => {
+          addThemeMesh(new THREE.ConeGeometry(0.45, 3.2, 6), new THREE.MeshLambertMaterial({ color: i % 2 ? 0x14b8a6 : 0xf43f5e }), { x: kx, y: 1.6, z: kz });
+          addThemeMesh(new THREE.DodecahedronGeometry(0.75, 0), new THREE.MeshLambertMaterial({ color: i % 2 ? 0xfb923c : 0x38bdf8 }), { x: kx + 0.7, y: 0.5, z: kz + 0.4 });
+        });
+        [[-16, 1], [16, 1]].forEach(([sx, sz]) => {
+          addThemeMesh(new THREE.SphereGeometry(0.55, 12, 10), new THREE.MeshBasicMaterial({ color: 0xfef08a }), { x: sx, y: 0.7, z: sz });
+        });
+        createDiver(-15, 13); createDiver(15, 13);
       } else if (tier === 8) {
-        for (let i = 0; i < 6; i++) addThemeMesh(new THREE.SphereGeometry(1.2 + i % 2, 12, 8), new THREE.MeshLambertMaterial({ color: 0xffffff }), { x: -15 + i * 6, y: 7 + (i % 2), z: -5 + (i % 3) });
-        addThemeMesh(new THREE.TorusGeometry(7, 0.18, 8, 32), new THREE.MeshBasicMaterial({ color: 0xfef08a }), { x: 0, y: 9, z: -4 }, { x: Math.PI / 2, y: 0, z: 0 });
-        for (let i = 0; i < 4; i++) addThemeMesh(new THREE.TorusGeometry(0.45, 0.12, 8, 16), new THREE.MeshBasicMaterial({ color: 0xf59e0b }), { x: -12 + i * 8, y: 3, z: 2 }, { x: Math.PI / 2, y: 0, z: 0 });
+        // Gökyüzü: Kabarık bulutlar, altın gök kemerleri ve sıcak hava balonları
+        [[-17, -12], [17, -12], [-18, 16], [18, 16], [0, -17]].forEach(([bx, bz]) => {
+          addThemeMesh(new THREE.SphereGeometry(1.5, 12, 8), new THREE.MeshLambertMaterial({ color: 0xffffff }), { x: bx, y: 6.5, z: bz });
+          addThemeMesh(new THREE.SphereGeometry(1.1, 12, 8), new THREE.MeshLambertMaterial({ color: 0xf8fafc }), { x: bx + 1.2, y: 6.2, z: bz + 0.3 });
+          addThemeMesh(new THREE.CylinderGeometry(0.28, 0.34, 3.6, 10), new THREE.MeshLambertMaterial({ color: 0xfef3c7 }), { x: bx, y: 1.8, z: bz });
+        });
+        [[-15, 1], [15, 14]].forEach(([hx, hz], i) => {
+          addThemeMesh(new THREE.SphereGeometry(1.1, 12, 10), new THREE.MeshLambertMaterial({ color: i ? 0xf43f5e : 0xf59e0b }), { x: hx, y: 5.5, z: hz });
+          addThemeMesh(new THREE.BoxGeometry(0.5, 0.45, 0.5), new THREE.MeshLambertMaterial({ color: 0x78350f }), { x: hx, y: 3.8, z: hz });
+        });
       } else if (tier === 9) {
-        addThemeMesh(new THREE.SphereGeometry(4.5, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x334155, emissive: 0x111827, emissiveIntensity: 0.25 }), { x: 8, y: 9, z: -9 });
-        addThemeMesh(new THREE.TorusGeometry(5.2, 0.18, 10, 32), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }), { x: 8, y: 9, z: -9 }, { x: Math.PI / 2, y: 0.35, z: 0 });
-        addThemeMesh(new THREE.BoxGeometry(3.5, 0.12, 1.5), new THREE.MeshBasicMaterial({ color: 0x2563eb }), { x: 2.5, y: 8.2, z: -9 }, { x: 0, y: 0.25, z: 0.1 });
-        addThemeMesh(new THREE.BoxGeometry(3.5, 0.12, 1.5), new THREE.MeshBasicMaterial({ color: 0x2563eb }), { x: 13.5, y: 8.2, z: -9 }, { x: 0, y: -0.25, z: -0.1 });
-        addThemeMesh(new THREE.CylinderGeometry(3, 3, 0.35, 16), new THREE.MeshLambertMaterial({ color: 0x94a3b8 }), { x: -9, y: 0.3, z: -6 });
-        createAstronaut(-5, 2.7, 0xf8fafc);
-        createAstronaut(8, 2.5, 0xfef08a);
+        // Ay Üssü: Kraterler, güneş panelleri, radar antenleri ve astronotlar
+        addThemeMesh(new THREE.SphereGeometry(4.2, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x334155 }), { x: 15, y: 0.1, z: -13 });
+        addThemeMesh(new THREE.TorusGeometry(4.8, 0.18, 10, 32), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }), { x: 15, y: 1.2, z: -13 }, { x: Math.PI / 2, y: 0.25, z: 0 });
+        [[-18, -11], [-17, 15], [17, 14], [-10, 21]].forEach(([ax, az]) => {
+          addThemeMesh(new THREE.CylinderGeometry(1.9, 2.2, 0.35, 14), new THREE.MeshLambertMaterial({ color: 0x94a3b8 }), { x: ax, y: 0.2, z: az });
+          addThemeMesh(new THREE.BoxGeometry(2.2, 0.12, 1.2), new THREE.MeshBasicMaterial({ color: 0x2563eb }), { x: ax, y: 1.4, z: az }, { x: 0.4, y: 0.2, z: 0 });
+        });
+        createAstronaut(-15, 13, 0xf8fafc);
+        createAstronaut(15, 12, 0xfef08a);
       } else if (tier === 10) {
-        for (let i = 0; i < 28; i++) addThemeMesh(new THREE.SphereGeometry(0.05 + (i % 3) * 0.04, 6, 6), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x00f2fe : 0xfef08a }), { x: (Math.random() - 0.5) * 35, y: 5 + Math.random() * 14, z: -10 - Math.random() * 12 });
-        addThemeMesh(new THREE.SphereGeometry(4, 16, 12), new THREE.MeshLambertMaterial({ color: 0x2563eb, emissive: 0x1d4ed8, emissiveIntensity: 0.5 }), { x: 10, y: 10, z: -10 });
-        addThemeMesh(new THREE.TorusGeometry(5.2, 0.22, 10, 36), new THREE.MeshBasicMaterial({ color: 0xf59e0b }), { x: 10, y: 10, z: -10 }, { x: Math.PI / 2.5, y: 0.2, z: 0 });
-        for (let i = 0; i < 3; i++) addThemeMesh(new THREE.TorusGeometry(0.5, 0.12, 8, 16), new THREE.MeshBasicMaterial({ color: 0x00f2fe }), { x: -12 + i * 12, y: 5 + i, z: 2 }, { x: Math.PI / 2, y: 0, z: 0 });
+        // Galaktik: Asteroit kuşağı, dev halkalı gezegenler, kuantum portalları ve yıldız işaretçileri
+        for (let i = 0; i < 28; i++) addThemeMesh(new THREE.SphereGeometry(0.08 + (i % 3) * 0.05, 6, 6), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x00f2fe : 0xfef08a }), { x: (i - 14) * 2.2, y: 7 + (i % 5) * 1.4, z: -14 - (i % 4) * 2 });
+        addThemeMesh(new THREE.SphereGeometry(3.5, 16, 12), new THREE.MeshLambertMaterial({ color: 0x2563eb, emissive: 0x1d4ed8, emissiveIntensity: 0.5 }), { x: 17, y: 9, z: -14 });
+        addThemeMesh(new THREE.TorusGeometry(4.8, 0.22, 10, 36), new THREE.MeshBasicMaterial({ color: 0xf59e0b }), { x: 17, y: 9, z: -14 }, { x: Math.PI / 2.5, y: 0.2, z: 0 });
+        [[-18, -11], [-17, 15], [17, 15], [-10, 21], [10, 21]].forEach(([px, pz]) => {
+          addThemeMesh(new THREE.DodecahedronGeometry(0.95, 0), new THREE.MeshLambertMaterial({ color: 0x6b21a8, emissive: 0xa855f7, emissiveIntensity: 0.4 }), { x: px, y: 1.2, z: pz });
+          addThemeMesh(new THREE.TorusGeometry(1.3, 0.12, 8, 20), new THREE.MeshBasicMaterial({ color: 0x00f2fe }), { x: px, y: 2.8, z: pz }, { x: Math.PI / 2, y: 0, z: 0 });
+        });
       }
       worldThemeGroup.children.forEach((object, index) => {
         object.userData.themePhase = index * 0.7;
@@ -5317,6 +5429,7 @@ playSound('coin');
     }, true);
 
     wrapper.addEventListener('pointerup', (ev) => {
+      if (Date.now() - lastDroneClaimTime < 600) return;
       if (!isGameActive() || isInsideBakery || ev.target.closest('button, input, .game-modal, #ui-layer, #auth-flow')) return;
       if (Math.hypot(ev.clientX - clickStartPos.x, ev.clientY - clickStartPos.y) > 8) return;
       const drawer = document.getElementById('upgrade-drawer');
@@ -5340,7 +5453,7 @@ playSound('coin');
         return;
       }
 
-      if (typeof campusSilos !== 'undefined' && currentTier === 1) {
+      if (typeof campusSilos !== 'undefined' && campusSilos.length > 0) {
         for (const s of campusSilos) {
           if (raycaster.intersectObjects(s.children, true).length > 0) {
             openBuildingInfoModal('silo');
@@ -6202,6 +6315,9 @@ playSound('coin');
     let coopBoardPeriod = -1;
     let coopOffers = [];
     let coopSelectedFriendUid = '';
+    let coopConnecting = false;
+    let coopProgressBusy = false;
+    let lastNotifiedInviteCount = 0;
     function setCoopStatus(message, isError = false) {
       const el = document.getElementById('coop-status');
       if (el) {
@@ -6322,6 +6438,26 @@ playSound('coin');
       document.getElementById('coop-awards').textContent = achievements.length
         ? `${achievements.join(' · ')} · Aroma kuponu: ${awards.aromaTokens || 0}`
         : `Henüz ortak başarı yok. · Aroma kuponu: ${awards?.aromaTokens || 0}`;
+      const coopBtn = document.getElementById('coop-button');
+      if (coopBtn) {
+        const pendingCount = invitationRows.length;
+        const activeRoomsCount = coopState ? Object.values(coopState.rooms || {}).filter(r => r && r.status === 'active').length : 0;
+        const labelEl = coopBtn.querySelector('.coop-nav-label');
+        if (pendingCount > 0) {
+          if (labelEl) labelEl.textContent = `Ekip · ${pendingCount} davet!`;
+          coopBtn.classList.add('reward-ready');
+          if (pendingCount > lastNotifiedInviteCount && typeof setTopBanner === 'function') {
+            setTopBanner(`Yeni ekip görevi davetin var! (${pendingCount})`, '#0284c7');
+          }
+        } else if (activeRoomsCount > 0) {
+          if (labelEl) labelEl.textContent = `Ekip (${activeRoomsCount} canlı)`;
+          coopBtn.classList.remove('reward-ready');
+        } else {
+          if (labelEl) labelEl.textContent = 'Ekip';
+          coopBtn.classList.remove('reward-ready');
+        }
+        lastNotifiedInviteCount = pendingCount;
+      }
       renderCoopBoard();
       renderCoopMissions();
     }
@@ -6378,7 +6514,7 @@ playSound('coin');
           ).join(' · ');
           return `${escapeCoopText(member.name || 'Şef')}: ${memberProgress}`;
         }).join(' · ');
-        const status = room.status === 'active' ? `Kalan süre ${formatCoopRemaining(remaining)}` :
+        const status = room.status === 'active' ? `🟢 CANLI · Kalan süre ${formatCoopRemaining(remaining)}` :
           room.status === 'complete' ? 'Tamamlandı · ödüller hesabına eklendi' : room.status === 'expired' ? 'Süre doldu · görev tamamlanamadı' : 'Görev kapandı';
         const completion = objectives.filter(objective => getCoopObjectiveProgress(room, objective.metric) >= objective.target).length;
         return `<div class="coop-item"><strong>${escapeCoopText(challenge.achievement || 'Ekip görevi')}</strong><small style="display:block">${escapeCoopText(status)} · ${completion}/${objectives.length} hedef</small>${objectiveRows}<small style="display:block">${members}</small></div>`;
@@ -6391,7 +6527,9 @@ playSound('coin');
         setCoopStatus('Arkadaşlar ve ortak görevler için çevrimiçi hesabına giriş yapmalısın.', true);
         return false;
       }
-      if (coopState?.uid === firebaseUser.uid) return coopState.ready === true;
+      if (coopState?.uid === firebaseUser.uid && coopState.ready) return true;
+      if (coopConnecting) return false;
+      coopConnecting = true;
       closeCoopListeners();
       const uid = firebaseUser.uid;
       const code = `PST-${uid.slice(-10).toUpperCase()}`;
@@ -6399,7 +6537,7 @@ playSound('coin');
       const profileRef = firebaseDb.ref(`socialProfiles/${uid}`);
       try {
         const snapshot = await profileRef.once('value');
-        if (coopState?.uid !== uid) return false;
+        if (coopState?.uid !== uid) { coopConnecting = false; return false; }
         const existing = snapshot.val() || {};
         coopState.profile = {
           name: typeof existing.name === 'string' ? existing.name : `Şef ${uid.slice(0, 5)}`,
@@ -6408,7 +6546,7 @@ playSound('coin');
         const codeResult = await firebaseDb.ref(`friendCodes/${code}`).transaction(current => current == null || current === uid ? uid : undefined);
         if (!codeResult.committed) throw new Error('Arkadaş kodu çakıştı; tekrar giriş yaparak yeniden dene.');
         await profileRef.set({...coopState.profile, updatedAt: Date.now()});
-        if (coopState?.uid !== uid) return false;
+        if (coopState?.uid !== uid) { coopConnecting = false; return false; }
         const listen = (ref, callback) => {
           const error = errorInfo => setCoopStatus(`Arkadaş ağına erişilemedi: ${errorInfo.message || 'Firebase kurallarını kontrol et.'}`, true);
           ref.on('value', callback, error);
@@ -6431,10 +6569,12 @@ playSound('coin');
           roomIds.forEach(listenCoopRoom);
         });
         coopState.ready = true;
+        coopConnecting = false;
         setCoopStatus('Çevrimiçi arkadaş ağına bağlandın.');
         renderCoopPanel();
         return true;
       } catch (error) {
+        coopConnecting = false;
         setCoopStatus(`Arkadaş ağı kurulamadı: ${error.message || 'Firebase erişim kurallarını kontrol et.'}`, true);
         return false;
       }
@@ -6616,7 +6756,19 @@ playSound('coin');
           [`coopPlayers/${invite.senderUid}/${roomId}`]: true,
           [`coopPlayers/${coopState.uid}/${roomId}`]: true
         });
+        if (invite.senderUid && !coopState.friends?.[invite.senderUid]) {
+          firebaseDb.ref(`socialProfiles/${invite.senderUid}`).once('value').then(snap => {
+            const p = snap.val() || {};
+            firebaseDb.ref(`friendships/${coopState.uid}/${invite.senderUid}`).set({
+              name: p.name || invite.senderName || 'Pastane Şefi',
+              code: p.code || `PST-${invite.senderUid.slice(-10).toUpperCase()}`,
+              addedAt: Date.now()
+            });
+          }).catch(() => {});
+        }
+        listenCoopRoom(roomId);
         setCoopStatus('Görev başladı! İkiniz de oynadıkça ilerleme canlı güncellenir.');
+        if (typeof setTopBanner === 'function') setTopBanner('Ortak ekip görevi başladı!', '#047857');
       } catch (error) {
         setCoopStatus(`Görev başlatılamadı: ${error.message || 'Firebase erişim kurallarını kontrol et.'}`, true);
       }
@@ -6633,7 +6785,9 @@ playSound('coin');
     }
 
     async function updateCoopProgress() {
-      if (!coopState || !firebaseReady || !gameSessionReady) return;
+      if (!coopState || !coopState.ready || !firebaseReady || !gameSessionReady || coopProgressBusy) return;
+      coopProgressBusy = true;
+      try {
       for (const [roomId, room] of Object.entries(coopState.rooms)) {
         if (room.status !== 'active') continue;
         const objectives = getCoopObjectives(room.challenge);
@@ -6679,6 +6833,9 @@ playSound('coin');
         }
       }
       renderCoopMissions();
+      } finally {
+        coopProgressBusy = false;
+      }
     }
 
     (document.querySelector('#coop-modal .coop-card') || document.getElementById('coop-modal')).addEventListener('click', event => {
