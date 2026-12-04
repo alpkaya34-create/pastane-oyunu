@@ -850,9 +850,9 @@
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><polygon points="12,2 19,9 12,22 5,9" fill="#fde047" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
             <span>MAYA:</span><span id="egg-prestige-val">0</span>
           </div>
-          <div onclick="openDailyWheelModal(event)" style="cursor:pointer; background:rgba(217,119,6,0.92); color:#fff; font-size:10px; font-weight:900; padding:4px 9px; border-radius:14px; border:1px solid rgba(255,255,255,0.25); box-shadow:0 3px 10px rgba(0,0,0,0.25); display:flex; align-items:center; gap:4px;">
+          <div id="cark-nav-pill" onclick="openDailyWheelModal(event)" style="cursor:pointer; background:rgba(217,119,6,0.92); color:#fff; font-size:10px; font-weight:900; padding:4px 9px; border-radius:14px; border:1px solid rgba(255,255,255,0.25); box-shadow:0 3px 10px rgba(0,0,0,0.25); display:flex; align-items:center; gap:4px;">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#fde047" stroke-width="2"/><path d="M12 3V12L18 15" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
-            <span>ÇARK</span>
+            <span id="cark-pill-label">ÇARK</span>
           </div>
           <div onclick="openArtifactsModal(event)" style="cursor:pointer; background:rgba(13,148,136,0.92); color:#fff; font-size:10px; font-weight:900; padding:4px 9px; border-radius:14px; border:1px solid rgba(255,255,255,0.25); box-shadow:0 3px 10px rgba(0,0,0,0.25); display:flex; align-items:center; gap:4px;">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M9 3H15L14 7C17 9 18 13 16 17C15 19 13.5 21 12 21C10.5 21 9 19 8 17C6 13 7 9 10 7L9 3Z" fill="#99f6e4" stroke="#fff" stroke-width="1.6"/></svg>
@@ -1421,6 +1421,9 @@
     <div class="stat-row"><span>Fırınlanan Ekmek:</span><span id="stat-baked-bread" class="stat-val">0</span></div>
     <div class="stat-row"><span>Kurye Teslimatları:</span><span id="stat-deliveries" class="stat-val">0</span></div>
     <div class="stat-row"><span>Mevcut Aşama:</span><span id="stat-tier-display" class="stat-val">1. Aşama</span></div>
+    <div class="stat-row"><span>Şef Unvanı:</span><span id="stat-chef-title" class="stat-val" style="color:#fef08a;">Çırak Fırıncı</span></div>
+    <div class="stat-row"><span>Altın Maya Bonusu:</span><span id="stat-yeast-bonus" class="stat-val" style="color:#c4b5fd;">0 (+%0)</span></div>
+    <div class="stat-row"><span>Aktif Filo & Kalıntı:</span><span id="stat-fleet-art" class="stat-val" style="color:#5eead4;">1 Araç · 0/6 Kalıntı</span></div>
     <button onclick="closeStatsModal()" style="width:100%; margin-top:14px; padding:10px; border:none; border-radius:10px; background:#00f2fe; color:#000; font-weight:bold; cursor:pointer;">KAPAT</button>
   </div>
 </div>
@@ -1539,6 +1542,7 @@
             <button onclick="openArtifactCrate('yeast')" style="padding:5px 9px; border:none; border-radius:8px; background:#9333ea; color:#fff; font-weight:900; font-size:10px; cursor:pointer;">5 MAYA İLE AÇ</button>
           </div>
         </div>
+        <div id="expedition-box" style="background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.35); border-radius:10px; padding:8px 10px; margin-bottom:10px; font-size:11px;"></div>
         <div id="artifacts-list" style="display:grid; gap:8px;"></div>
       </div>
     </div>
@@ -1599,6 +1603,7 @@
           <div class="coop-section">
             <h4>Kazanılan başarımlar & aroma kuponları</h4>
             <div id="coop-awards" class="coop-muted">Henüz ortak başarı yok.</div>
+            <button id="use-aroma-coupon-btn" onclick="useCoopAromaBoost()" class="coop-action" style="margin-top:6px; width:100%; background:linear-gradient(90deg,#db2777,#9333ea); color:#fff; border:none;">🌸 AROMA KUPONU KULLAN (30sn 1.5x GELİR)</button>
           </div>
       </div>
     </div>
@@ -1950,7 +1955,11 @@ try {
       if (upgrades.apprentice.unlocked) base += 0.7;
       const siloMult = typeof getSiloMultiplier === 'function' ? getSiloMultiplier() : 1;
       const prestigeMult = typeof getPrestigeMultiplier === 'function' ? getPrestigeMultiplier() : 1;
-      return base / 1.5 * getTierMultiplier() * getThemeIncomeMultiplier() * INCOME_MULTIPLIER * siloMult * prestigeMult * (isVip ? 1.5 : 1);
+      const fleetMult = typeof getFleetMultiplier === 'function' ? getFleetMultiplier() : 1;
+      const artPassiveMult = 1 + (typeof getArtifactBonus === 'function' ? getArtifactBonus('passive') : 0);
+      const wheelMult = (typeof wheelBoostUntil !== 'undefined' && Date.now() < wheelBoostUntil) ? 1.5 : 1;
+      const evtMult = (typeof activeMiniEventUntil !== 'undefined' && Date.now() < activeMiniEventUntil && activeMiniEvent?.id === 'festival') ? 1.5 : 1;
+      return base / 1.5 * getTierMultiplier() * getThemeIncomeMultiplier() * INCOME_MULTIPLIER * siloMult * prestigeMult * fleetMult * artPassiveMult * wheelMult * evtMult * (isVip ? 1.5 : 1);
     }
 const userPurchases = {
       no_ads_permanent: false,
@@ -2080,6 +2089,22 @@ const userPurchases = {
     }
     createFlourSilo(-9.5, -4.8);
     createFlourSilo(-12.8, -4.8);
+
+    // 3D TEDARİK ROKETİ FIRLATMA PİSTİ (Kalıntı Seferleri için)
+    const rocketPadGroup = new THREE.Group();
+    const padBase = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.9, 0.24, 12), new THREE.MeshLambertMaterial({ color: 0x334155 }));
+    padBase.position.y = 0.12; rocketPadGroup.add(padBase);
+    const padRing = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.08, 8, 20), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+    padRing.rotation.x = Math.PI / 2; padRing.position.y = 0.26; rocketPadGroup.add(padRing);
+    const rocketBody = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.52, 2.2, 12), new THREE.MeshLambertMaterial({ color: 0xf8fafc }));
+    rocketBody.position.y = 1.4; rocketPadGroup.add(rocketBody);
+    const rocketNose = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.9, 12), new THREE.MeshLambertMaterial({ color: 0xef4444 }));
+    rocketNose.position.y = 2.95; rocketPadGroup.add(rocketNose);
+    const rocketFlame = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.85, 8), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+    rocketFlame.rotation.x = Math.PI; rocketFlame.position.y = 0.15; rocketFlame.visible = false; rocketPadGroup.add(rocketFlame);
+    rocketPadGroup.position.set(-15.8, 0, -8.8);
+    scene.add(rocketPadGroup);
+    if (typeof normalWorldObjects !== 'undefined') normalWorldObjects.push(rocketPadGroup);
 
     const shippingDepot = new THREE.Group();
     const depotBase = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.3, 3.2), new THREE.MeshLambertMaterial({ color: 0xf8fafc }));
@@ -4055,7 +4080,7 @@ for (let i = 0; i < 6; i++) {
       .call(() => {
         if (!isGameActive()) return;
         // Dönüş anında ödülü ekle
-const earn = bikeState.deliveryReward * rushMultiplier * getTierMultiplier() * weatherDemandMultiplier * (isVip ? 1.5 : 1.0);
+const earn = bikeState.deliveryReward * rushMultiplier * getTierMultiplier() * weatherDemandMultiplier * (typeof getFleetMultiplier === 'function' ? getFleetMultiplier() : 1) * (1 + (typeof getArtifactBonus === 'function' ? getArtifactBonus('delivery') : 0)) * (isVip ? 1.5 : 1.0);
 addMoney(earn, 35, 2.0, 7.0, 'deliveryIncome');
 stats.deliveriesDone++;
 playSound('coin');
@@ -4083,6 +4108,22 @@ playSound('coin');
       }, "turn2");
     }
     setInterval(runDeliveryCycle, 8500);
+
+    // DİNAMİK MAHALLE ETKİNLİKLERİ (45 sn mini bonuslar)
+    let activeMiniEvent = null;
+    let activeMiniEventUntil = 0;
+    function triggerNeighborhoodEvent() {
+      if (!isGameActive() || Date.now() < activeMiniEventUntil) return;
+      const events = [
+        { id: 'festival', name: '🥐 Kruvasan Festivali! (+%50 Pasif Gelir)', color: '#d97706' },
+        { id: 'rain', name: '✨ Altın Yağmuru! (Drone & Balonlar 2x)', color: '#7c3aed' },
+        { id: 'rush', name: '☕ Sabah Kahvesi Akını! (Müşteriler Hızlandı)', color: '#059669' }
+      ];
+      activeMiniEvent = events[Math.floor(Math.random() * events.length)];
+      activeMiniEventUntil = Date.now() + 45000;
+      setTopBanner(activeMiniEvent.name, activeMiniEvent.color);
+    }
+    setInterval(triggerNeighborhoodEvent, 95000);
 
     // =========================================================================
     // 7. BALON & GURME (DEVASA GÖRÜNMEZ HİTBOX İLE GARANTİ TIKLAMA)
@@ -4230,7 +4271,7 @@ playSound('coin');
       const curZ = flyingGift.position.z;
 
       explodeBalloonWithCash(curX, curY, curZ);
-      addMoney(25.00 * getTierMultiplier(), curX, curY, curZ, 'bonusIncome');
+      addMoney(25.00 * getTierMultiplier() * (1 + (typeof getArtifactBonus === 'function' ? getArtifactBonus('drone') : 0)), curX, curY, curZ, 'bonusIncome');
       triggerRushHour();
       playSound('puff');
 
@@ -4990,6 +5031,12 @@ playSound('coin');
       document.getElementById('stat-baked-bread').innerText = stats.breadsBaked.toLocaleString();
       document.getElementById('stat-deliveries').innerText = stats.deliveriesDone.toLocaleString();
       document.getElementById('stat-tier-display').innerText = `${currentTier}. Aşama`;
+      const tEl = document.getElementById('stat-chef-title');
+      if (tEl && typeof getChefTitle === 'function') tEl.innerText = getChefTitle(currentTier, goldenYeast);
+      const yEl = document.getElementById('stat-yeast-bonus');
+      if (yEl && typeof getPrestigeMultiplier === 'function') yEl.innerText = `${goldenYeast} (x${getPrestigeMultiplier().toFixed(2)})`;
+      const fEl = document.getElementById('stat-fleet-art');
+      if (fEl) fEl.innerText = `${1 + (typeof fleetLevel === 'number' ? fleetLevel : 0)} Araç · ${Array.isArray(unlockedArtifacts) ? unlockedArtifacts.length : 0}/6 Kalıntı`;
       document.getElementById('stats-modal').style.display = 'flex';
       playSound('puff');
     }
@@ -5332,7 +5379,8 @@ playSound('coin');
     }
     function getPendingGoldenYeast() {
       if (stats.totalMoneyEarned < 100000) return 0;
-      const totalPotential = Math.floor(Math.pow(stats.totalMoneyEarned / 100000, 0.38));
+      const yeastArtMult = 1 + (typeof getArtifactBonus === 'function' ? getArtifactBonus('yeast') : 0);
+      const totalPotential = Math.floor(Math.pow(stats.totalMoneyEarned / 100000, 0.38) * yeastArtMult);
       return Math.max(0, totalPotential - goldenYeast);
     }
     window.getOfflineMaxHours = getOfflineMaxHours;
@@ -5524,7 +5572,13 @@ playSound('coin');
       lastDroneClaimTime = Date.now();
       const pos = droneObj.group.position.clone();
       skyDrones.splice(idx, 1); scene.remove(droneObj.group); disposeOwnedObject(droneObj.group);
-      const reward = (droneObj.isElite ? 160 : 45) * getTierMultiplier() * (1 + (epicUpgrades.drone || 0) * 0.25) * (isVip ? 1.5 : 1);
+      const droneArtMult = 1 + (typeof getArtifactBonus === 'function' ? getArtifactBonus('drone') : 0);
+      const rainMult = (typeof activeMiniEventUntil !== 'undefined' && Date.now() < activeMiniEventUntil && activeMiniEvent?.id === 'rain') ? 2 : 1;
+      const reward = (droneObj.isElite ? 160 : 45) * getTierMultiplier() * (1 + (epicUpgrades.drone || 0) * 0.25) * droneArtMult * rainMult * (isVip ? 1.5 : 1);
+      if (droneObj.isElite && Math.random() < 0.10 && typeof artifactCrates === 'number') {
+        artifactCrates++;
+        setTopBanner('Elit Droneden +1 Kalıntı Sandığı düştü!', '#0d9488');
+      }
       explodeBalloonWithCash(pos.x, pos.y, pos.z); addMoney(reward, pos.x, pos.y, pos.z, 'bonusIncome');
       playSound('cheer'); triggerHaptic('success');
       setTopBanner(droneObj.isElite ? 'ELİT DRON YAKALANDI!' : 'TESLİMAT DRONU DÜŞÜRÜLDÜ!', "#0284c7");
@@ -5545,6 +5599,26 @@ playSound('coin');
 
     wrapper.addEventListener('pointerup', (ev) => {
       if (Date.now() - lastDroneClaimTime < 600) return;
+      if (isInsideBakery && isGameActive() && !ev.target.closest('button, input, .game-modal, #ui-layer, #auth-flow')) {
+        const rectIn = wrapper.getBoundingClientRect();
+        mouse.x = ((ev.clientX - rectIn.left) / wrapper.clientWidth) * 2 - 1;
+        mouse.y = -((ev.clientY - rectIn.top) / wrapper.clientHeight) * 2 + 1;
+        raycaster.setFromCamera(mouse, camera);
+        if (typeof ovenGroup !== 'undefined' && raycaster.intersectObjects(ovenGroup.children, true).length > 0) {
+          const bakeBonus = Math.max(5, upgrades.oven.level * 2) * getTierMultiplier();
+          stats.breadsBaked += 5;
+          addMoney(bakeBonus, -2.2, 2.0, -2.1, 'breadIncome');
+          playSound('puff');
+          return;
+        }
+        if (typeof counterGroup !== 'undefined' && raycaster.intersectObjects(counterGroup.children, true).length > 0) {
+          const saleBonus = Math.max(8, upgrades.oven.level * 3) * getTierMultiplier();
+          stats.customersServed += 2;
+          addMoney(saleBonus, 0.5, 1.8, 1.5, 'customerIncome');
+          playSound('coin');
+          return;
+        }
+      }
       if (!isGameActive() || isInsideBakery || ev.target.closest('button, input, .game-modal, #ui-layer, #auth-flow')) return;
       if (Math.hypot(ev.clientX - clickStartPos.x, ev.clientY - clickStartPos.y) > 8) return;
       const drawer = document.getElementById('upgrade-drawer');
@@ -5582,6 +5656,11 @@ playSound('coin');
         return;
       }
 
+      if (typeof rocketPadGroup !== 'undefined' && rocketPadGroup.visible && raycaster.intersectObjects(rocketPadGroup.children, true).length > 0) {
+        openArtifactsModal();
+        return;
+      }
+
       if (typeof shippingDepot !== 'undefined' && shippingDepot.visible && raycaster.intersectObjects(shippingDepot.children, true).length > 0) {
         openBuildingInfoModal('depot');
         return;
@@ -5596,7 +5675,9 @@ playSound('coin');
       const runner = new THREE.Group();
       const body = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.5, 6), new THREE.MeshLambertMaterial({ color: PED_COLORS[Math.floor(Math.random() * PED_COLORS.length)] }));
       body.position.y = 0.45; runner.add(body);
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshLambertMaterial({ color: 0xffedd5 }));
+      const isVipCust = Math.random() < 0.08;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshLambertMaterial({ color: isVipCust ? 0xfacc15 : 0xffedd5 }));
+      if (isVipCust) runner.userData.vipMult = 2.5;
       head.position.y = 0.85; runner.add(head);
       const fromLeft = Math.random() > 0.35;
       runner.position.set(fromLeft ? -11 - Math.random() * 4 : 7 + Math.random() * 4, 0, 2.8 + Math.random() * 0.8);
@@ -6178,7 +6259,7 @@ playSound('coin');
         if (runValEl) runValEl.innerText = `x${runningBonusMultiplier.toFixed(1)}`;
         for (let i = rushRunners.length - 1; i >= 0; i--) {
           const r = rushRunners[i], dx = -1.8 - r.group.position.x, dz = 2.2 - r.group.position.z, dist = Math.hypot(dx, dz);
-          if (dist < 0.35) { scene.remove(r.group); disposeOwnedObject(r.group); rushRunners.splice(i, 1); }
+          if (dist < 0.35) { if (r.group.userData?.vipMult > 1) { const vc = 1.5 * getTierMultiplier() * r.group.userData.vipMult; addMoney(vc, -1.8, 1.4, 2.2, 'customerIncome'); stats.customersServed++; } scene.remove(r.group); disposeOwnedObject(r.group); rushRunners.splice(i, 1); }
           else { r.group.position.x += (dx / dist) * r.speed * frameScale; r.group.position.z += (dz / dist) * r.speed * frameScale; r.group.position.y = Math.abs(Math.sin(Date.now() * 0.02 + r.phase)) * 0.16; }
         }
       }
@@ -6296,12 +6377,35 @@ playSound('coin');
           tree.rotation.x = sway * 0.35;
         }
       }
+      if (isInsideBakery && typeof ovenGlowMat !== 'undefined') {
+        ovenGlowMat.emissiveIntensity = 0.45 + Math.sin(Date.now() * 0.006) * 0.25;
+      }
+      if (isInsideBakery && Math.random() < 0.08 && typeof scene !== 'undefined') {
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(0.14, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45 }));
+        puff.position.set(-2.2 + (Math.random() - 0.5) * 0.6, 1.55, -2.1 + (Math.random() - 0.5) * 0.4);
+        scene.add(puff);
+        gsap.to(puff.position, { y: 2.9, duration: 1.3, ease: 'power1.out' });
+        gsap.to(puff.material, { opacity: 0, duration: 1.3, onComplete: () => { scene.remove(puff); puff.geometry.dispose(); puff.material.dispose(); } });
+      }
+      if (typeof rocketFlame !== 'undefined' && typeof expeditionEnd !== 'undefined') {
+        const launching = expeditionEnd > Date.now();
+        rocketFlame.visible = launching;
+        if (launching) {
+          rocketBody.position.y = 1.45 + Math.sin(Date.now() * 0.03) * 0.04;
+          rocketNose.position.y = 3.0 + Math.sin(Date.now() * 0.03) * 0.04;
+        } else {
+          rocketBody.position.y = 1.4;
+          rocketNose.position.y = 2.95;
+        }
+      }
       if (typeof fleetMeshes !== 'undefined') {
-        for (const fv of fleetMeshes) {
+        const nowT = Date.now() * 0.004;
+        fleetMeshes.forEach((fv, fi) => {
           fv.group.position.x += fv.dir * fv.speed;
           if (fv.dir > 0 && fv.group.position.x > 36) fv.group.position.x = -32;
           if (fv.dir < 0 && fv.group.position.x < -32) fv.group.position.x = 36;
-        }
+          if (fi === 3) fv.group.position.y = Math.sin(nowT) * 0.18;
+        });
       }
       renderer.render(scene, camera);
     }
@@ -6340,9 +6444,9 @@ playSound('coin');
     });
 
     const COOP_DIFFICULTIES = {
-      marathon: {label: '1 GÜN', durationMs: 86400000, multiplier: 1, reward: 75000, aromaTokens: 6},
-      legendary: {label: '3 GÜN', durationMs: 259200000, multiplier: 2.5, reward: 500000, aromaTokens: 15},
-      seasonal: {label: '7 GÜN', durationMs: 604800000, multiplier: 5, reward: 2000000, aromaTokens: 30}
+      marathon: {label: '1 GÜN', durationMs: 86400000, multiplier: 1.2, reward: 12000, aromaTokens: 3},
+      legendary: {label: '3 GÜN', durationMs: 259200000, multiplier: 3.0, reward: 65000, aromaTokens: 7},
+      seasonal: {label: '7 GÜN', durationMs: 604800000, multiplier: 6.0, reward: 250000, aromaTokens: 15}
     };
     const COOP_METRICS = {
       customersServed: {label: 'müşteriye servis', icon: '🥐'},
@@ -6448,16 +6552,60 @@ playSound('coin');
     function syncFleetVehicles() {
       while (fleetMeshes.length < fleetLevel && fleetMeshes.length < FLEET_TIERS.length) {
         const idx = fleetMeshes.length;
-        const spec = FLEET_TIERS[idx];
         const g = new THREE.Group();
-        const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.7, 2.0), new THREE.MeshLambertMaterial({ color: spec.color }));
-        body.position.y = 0.55; g.add(body);
-        const cab = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.5, 0.8), new THREE.MeshLambertMaterial({ color: 0x1e293b }));
-        cab.position.set(0, 0.9, 0.45); g.add(cab);
+        if (idx === 0) {
+          // Bisikletli Kurye
+          [-0.45, 0.45].forEach(wz => {
+            const w = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.06, 12), new THREE.MeshLambertMaterial({ color: 0x1e293b }));
+            w.rotation.z = Math.PI / 2; w.position.set(0, 0.24, wz); g.add(w);
+          });
+          const frame = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.28, 0.9), new THREE.MeshLambertMaterial({ color: 0x22c55e }));
+          frame.position.y = 0.48; g.add(frame);
+          const rider = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.45, 8), new THREE.MeshLambertMaterial({ color: 0x15803d }));
+          rider.position.set(0, 0.85, -0.05); g.add(rider);
+          const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), new THREE.MeshLambertMaterial({ color: 0xfde047 }));
+          head.position.set(0, 1.18, 0.02); g.add(head);
+          const basket = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.24, 0.32), new THREE.MeshLambertMaterial({ color: 0xf59e0b }));
+          basket.position.set(0, 0.68, -0.42); g.add(basket);
+        } else if (idx === 1) {
+          // Elektrikli Van
+          const van = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.85, 2.2), new THREE.MeshLambertMaterial({ color: 0x38bdf8 }));
+          van.position.y = 0.62; g.add(van);
+          const glass = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.36, 0.12), new THREE.MeshBasicMaterial({ color: 0xe0f2fe }));
+          glass.position.set(0, 0.82, 1.08); g.add(glass);
+          const bolt = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.16, 1.2), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+          bolt.position.set(0, 0.62, -0.2); g.add(bolt);
+          [-0.55, 0.55].forEach(wx => [-0.65, 0.65].forEach(wz => {
+            const w = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.12, 12), new THREE.MeshLambertMaterial({ color: 0x0f172a }));
+            w.rotation.z = Math.PI / 2; w.position.set(wx, 0.22, wz); g.add(w);
+          }));
+        } else if (idx === 2) {
+          // Soğutuculu Kamyonet
+          const cargo = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.15, 2.1), new THREE.MeshLambertMaterial({ color: 0xf8fafc }));
+          cargo.position.set(0, 0.85, -0.35); g.add(cargo);
+          const cab = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.85, 0.9), new THREE.MeshLambertMaterial({ color: 0x475569 }));
+          cab.position.set(0, 0.7, 1.1); g.add(cab);
+          const ac = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.22, 0.5), new THREE.MeshLambertMaterial({ color: 0x38bdf8 }));
+          ac.position.set(0, 1.52, 0.4); g.add(ac);
+          [-0.62, 0.62].forEach(wx => [-0.9, 0.95].forEach(wz => {
+            const w = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.14, 12), new THREE.MeshLambertMaterial({ color: 0x0f172a }));
+            w.rotation.z = Math.PI / 2; w.position.set(wx, 0.25, wz); g.add(w);
+          }));
+        } else {
+          // Hiper Kargo Dronu (havada süzülen)
+          const hull = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.85, 0.42, 8), new THREE.MeshLambertMaterial({ color: 0x7c3aed, emissive: 0x6b21a8, emissiveIntensity: 0.4 }));
+          hull.position.y = 2.6; g.add(hull);
+          const pod = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.45, 0.95), new THREE.MeshLambertMaterial({ color: 0xfacc15 }));
+          pod.position.y = 2.15; g.add(pod);
+          [-0.85, 0.85].forEach(rx => [-0.85, 0.85].forEach(rz => {
+            const rotor = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.05, 10), new THREE.MeshBasicMaterial({ color: 0x00f2fe }));
+            rotor.position.set(rx, 2.85, rz); g.add(rotor);
+          }));
+        }
         g.position.set(-22 + idx * 9, 0, idx % 2 ? 6.2 : 7.8);
         g.rotation.y = idx % 2 ? Math.PI / 2 : -Math.PI / 2;
         scene.add(g);
-        fleetMeshes.push({ group: g, dir: idx % 2 ? 1 : -1, speed: 0.08 + idx * 0.025 });
+        fleetMeshes.push({ group: g, dir: idx % 2 ? 1 : -1, speed: 0.08 + idx * 0.03 });
       }
     }
     window.buyFleetVehicle = function() {
@@ -6481,13 +6629,13 @@ playSound('coin');
     let wheelBoostUntil = 0;
     let wheelAngle = 0;
     const DAILY_REWARDS = [
-      { label: '$2.5K', fn: () => { playerMoney += 2500 * getTierMultiplier(); } },
-      { label: '2x Hız', fn: () => { wheelBoostUntil = Math.max(wheelBoostUntil, Date.now() + 180000); } },
+      { label: '$400', fn: () => { playerMoney += 400 * getTierMultiplier(); } },
+      { label: '1.5x Hız', fn: () => { wheelBoostUntil = Math.max(wheelBoostUntil, Date.now() + 120000); } },
       { label: '+1 Maya', fn: () => { goldenYeast += 1; } },
-      { label: '$25K', fn: () => { playerMoney += 25000 * getTierMultiplier(); } },
-      { label: '+3 Maya', fn: () => { goldenYeast += 3; } },
-      { label: '$250K', fn: () => { playerMoney += 250000 * getTierMultiplier(); } },
-      { label: '+10 Maya & Sandık', fn: () => { goldenYeast += 10; artifactCrates += 1; } }
+      { label: '$2.5K', fn: () => { playerMoney += 2500 * getTierMultiplier(); } },
+      { label: '+1 Sandık', fn: () => { artifactCrates += 1; } },
+      { label: '$12K', fn: () => { playerMoney += 12000 * getTierMultiplier(); } },
+      { label: '+3 Maya & Sandık', fn: () => { goldenYeast += 3; artifactCrates += 1; } }
     ];
     function todayKey() { return new Date().toISOString().slice(0, 10); }
     window.openDailyWheelModal = function(ev) {
@@ -6537,12 +6685,12 @@ playSound('coin');
       document.getElementById('spin-wheel-btn').disabled = true;
       setTimeout(() => {
         const rewards = [
-          { msg: `+$${Math.floor(15000 * getTierMultiplier()).toLocaleString('tr-TR')} Nakit!`, fn: () => { playerMoney += 15000 * getTierMultiplier(); } },
-          { msg: '3 Dakika 2x Gelir Hızı!', fn: () => { wheelBoostUntil = Math.max(wheelBoostUntil, Date.now() + 180000); } },
-          { msg: '+2 Altın Maya!', fn: () => { goldenYeast += 2; } },
+          { msg: `+$${Math.floor(1200 * getTierMultiplier()).toLocaleString('tr-TR')} Nakit!`, fn: () => { playerMoney += 1200 * getTierMultiplier(); } },
+          { msg: '2 Dakika 1.5x Gelir Hızı!', fn: () => { wheelBoostUntil = Math.max(wheelBoostUntil, Date.now() + 120000); } },
+          { msg: '+1 Altın Maya!', fn: () => { goldenYeast += 1; } },
           { msg: '+1 Kalıntı Sandığı!', fn: () => { artifactCrates += 1; } },
-          { msg: '+50 Müşteri Akını!', fn: () => { stats.customersServed += 50; playerMoney += 5000 * getTierMultiplier(); } },
-          { msg: `BÜYÜK İKRAMİYE: +$${Math.floor(100000 * getTierMultiplier()).toLocaleString('tr-TR')}!`, fn: () => { playerMoney += 100000 * getTierMultiplier(); } }
+          { msg: '+25 Müşteri Akını!', fn: () => { stats.customersServed += 25; playerMoney += 500 * getTierMultiplier(); } },
+          { msg: `BÜYÜK İKRAMİYE: +$${Math.floor(8000 * getTierMultiplier()).toLocaleString('tr-TR')}!`, fn: () => { playerMoney += 8000 * getTierMultiplier(); } }
         ];
         rewards[slice].fn();
         updateUI(); saveGameToCloud(); playSound('cheer');
@@ -6555,6 +6703,52 @@ playSound('coin');
     let artifactCrates = 1;
     let unlockedArtifacts = [];
     let equippedArtifacts = [];
+    let artifactLevels = {};
+    let expeditionEnd = 0;
+    let expeditionType = -1;
+    const EXPEDITIONS = [
+      { name: 'Kısa Sefer', ms: 120000, cost: 0, crates: 1, yeast: 0 },
+      { name: 'Orta Sefer', ms: 300000, cost: 10000, crates: 2, yeast: 1 },
+      { name: 'Uzun Sefer', ms: 600000, cost: 100000, crates: 4, yeast: 3 }
+    ];
+    window.startExpedition = function(idx) {
+      if (expeditionEnd > 0) return;
+      const ex = EXPEDITIONS[idx];
+      if (!ex) return;
+      if (ex.cost > 0 && playerMoney < ex.cost) { setTopBanner('Sefer için yeterli nakit yok!', '#dc2626'); return; }
+      if (ex.cost > 0) playerMoney -= ex.cost;
+      expeditionType = idx;
+      window._expNotified = false;
+      expeditionEnd = Date.now() + ex.ms;
+      updateUI(); saveGameToCloud(); openArtifactsModal();
+      setTopBanner(`${ex.name} başlatıldı!`, '#0284c7');
+    };
+    window.claimExpedition = function() {
+      if (expeditionType < 0 || Date.now() < expeditionEnd) return;
+      const ex = EXPEDITIONS[expeditionType];
+      artifactCrates += ex.crates;
+      goldenYeast += ex.yeast;
+      expeditionEnd = 0; expeditionType = -1; window._expNotified = false;
+      updateUI(); saveGameToCloud(); playSound('cheer'); openArtifactsModal();
+      setTopBanner(`Sefer tamamlandı! +${ex.crates} Sandık${ex.yeast ? ` ve +${ex.yeast} Altın Maya` : ''}`, '#0d9488');
+    };
+    function renderExpeditionBox() {
+      const box = document.getElementById('expedition-box');
+      if (!box) return;
+      if (expeditionType >= 0 && expeditionEnd > 0) {
+        const left = Math.max(0, Math.ceil((expeditionEnd - Date.now()) / 1000));
+        const ex = EXPEDITIONS[expeditionType];
+        if (left <= 0) {
+          box.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><span><strong>${ex.name}</strong> döndü! (+${ex.crates} Sandık)</span><button onclick="claimExpedition()" style="padding:5px 10px; border:none; border-radius:8px; background:#10b981; color:#fff; font-weight:900; font-size:10px; cursor:pointer;">ÖDÜLÜ TOPLA</button></div>`;
+        } else {
+          box.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><span><strong>${ex.name}</strong> yolda...</span><strong style="color:#7dd3fc;">${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</strong></div>`;
+        }
+      } else {
+        box.innerHTML = '<div style="font-weight:900; color:#7dd3fc; margin-bottom:5px;">TEDARİK SEFERİ BAŞLAT</div><div style="display:grid; grid-template-columns:repeat(3,1fr); gap:5px;">' +
+          EXPEDITIONS.map((ex, i) => `<button onclick="startExpedition(${i})" style="padding:6px 4px; border:1px solid rgba(56,189,248,0.4); border-radius:8px; background:rgba(15,23,42,0.7); color:#fff; font-size:10px; font-weight:800; cursor:pointer;"><div>${ex.name}</div><div style="color:#fef08a; font-size:9px;">${ex.cost ? formatMoney(ex.cost, 0) : 'ÜCRETSİZ'}</div></button>`).join('') + '</div>';
+      }
+    }
+
     const ARTIFACTS_CATALOG = [
       { id: 'rolling_pin', name: 'Altın Merdane', desc: 'Tüm pasif üretimi +%25 artırır.', bonusType: 'passive', bonusVal: 0.25 },
       { id: 'thermostat', name: 'Kuantum Termostat', desc: 'Tüm pasif üretimi +%35 artırır.', bonusType: 'passive', bonusVal: 0.35 },
@@ -6566,19 +6760,24 @@ playSound('coin');
     function getArtifactBonus(type) {
       return equippedArtifacts.reduce((sum, id) => {
         const a = ARTIFACTS_CATALOG.find(x => x.id === id);
-        return sum + (a && a.bonusType === type ? a.bonusVal : 0);
+        if (!a || a.bonusType !== type) return sum;
+        const lvl = Math.max(1, Number(artifactLevels[id]) || 1);
+        return sum + a.bonusVal * (1 + (lvl - 1) * 0.15);
       }, 0);
     }
     window.openArtifactsModal = function(ev) {
       ev?.stopPropagation();
       document.getElementById('artifact-crate-count').textContent = artifactCrates;
+      renderExpeditionBox();
       const list = document.getElementById('artifacts-list');
       list.innerHTML = ARTIFACTS_CATALOG.map(a => {
         const owned = unlockedArtifacts.includes(a.id);
         const eq = equippedArtifacts.includes(a.id);
+        const lvl = Math.max(1, Number(artifactLevels[a.id]) || 1);
+        const pct = Math.round(a.bonusVal * (1 + (lvl - 1) * 0.15) * 100);
         return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; border-radius:10px; background:${eq ? 'rgba(20,184,166,0.22)' : 'rgba(255,255,255,0.05)'}; border:1px solid ${eq ? '#2dd4bf' : 'rgba(255,255,255,0.12)'};">
           <div>
-            <div style="font-size:12px; font-weight:900; color:${owned ? '#fef08a' : '#64748b'};">${a.name}</div>
+            <div style="font-size:12px; font-weight:900; color:${owned ? '#fef08a' : '#64748b'};">${a.name} ${owned ? `<span style="color:#5eead4; font-size:10px;">(Sv.${lvl} · +%${pct})</span>` : ''}</div>
             <div style="font-size:10px; color:#cbd5e1;">${a.desc}</div>
           </div>
           ${owned ? `<button onclick="toggleEquipArtifact('${a.id}')" style="padding:6px 10px; border:none; border-radius:8px; background:${eq ? '#dc2626' : '#0ea5e9'}; color:#fff; font-weight:800; font-size:10px; cursor:pointer;">${eq ? 'ÇIKAR' : 'TAK'}</button>` : '<span style="font-size:10px; color:#64748b; font-weight:800;">KİLİTLİ</span>'}
@@ -6600,10 +6799,11 @@ playSound('coin');
       const pick = pool[Math.floor(Math.random() * pool.length)];
       if (!unlockedArtifacts.includes(pick.id)) {
         unlockedArtifacts.push(pick.id);
-        setTopBanner(`Yeni Kalıntı Açıldı: ${pick.name}!`, '#0d9488');
+        artifactLevels[pick.id] = 1;
+        setTopBanner(`Yeni Kalıntı Açıldı: ${pick.name} (Sv.1)!`, '#0d9488');
       } else {
-        playerMoney += 50000 * getTierMultiplier();
-        setTopBanner(`${pick.name} zaten sende var! +$${Math.floor(50000 * getTierMultiplier()).toLocaleString('tr-TR')} bonus.`, '#0284c7');
+        artifactLevels[pick.id] = (Number(artifactLevels[pick.id]) || 1) + 1;
+        setTopBanner(`${pick.name} Seviye ${artifactLevels[pick.id]} oldu!`, '#0284c7');
       }
       updateUI(); saveGameToCloud(); playSound('cheer'); openArtifactsModal();
     };
@@ -6619,6 +6819,14 @@ playSound('coin');
     };
 
     // MAHALLE LİDERLİK TABLOSU
+    function getChefTitle(tierVal, yeastVal) {
+      if (tierVal >= 9 || yeastVal >= 50) return 'Galaktik İmparator';
+      if (tierVal >= 6 || yeastVal >= 20) return 'Altın Maya Şefi';
+      if (tierVal >= 4 || yeastVal >= 8) return 'Kruvasan Baronu';
+      if (tierVal >= 2 || yeastVal >= 2) return 'Mahalle Ustası';
+      return 'Çırak Fırıncı';
+    }
+
     function publishLeaderboardScore() {
       if (!firebaseReady || !firebaseDb || !firebaseUser) return;
       const name = (coopState?.profile?.name) || `Şef ${firebaseUser.uid.slice(0, 5)}`;
@@ -6648,7 +6856,7 @@ playSound('coin');
           const isMe = firebaseUser && r.uid === firebaseUser.uid;
           const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
           return `<div style="display:flex; justify-content:space-between; align-items:center; padding:7px 10px; border-radius:8px; background:${isMe ? 'rgba(14,165,233,0.22)' : 'rgba(255,255,255,0.05)'}; border:1px solid ${isMe ? '#38bdf8' : 'rgba(255,255,255,0.1)'}; font-size:11px;">
-            <span><strong>${medal}</strong> ${escapeCoopText(r.name || 'Şef')} <small style="color:#94a3b8;">(Aşama ${r.tier || 1})</small></span>
+            <span><strong>${medal}</strong> ${escapeCoopText(r.name || 'Şef')} <small style="color:#7dd3fc;">· ${getChefTitle(r.tier || 1, r.goldenYeast || 0)}</small></span>
             <span style="color:#fef08a; font-weight:900;">${formatMoney(r.totalEarned || 0, 0)} · ${r.goldenYeast || 0} Maya</span>
           </div>`;
         }).join('');
@@ -6660,7 +6868,9 @@ playSound('coin');
     window.getExtraSystemData = () => ({
       fleetLevel, dailyStreak, lastDailyClaimDay, lastWheelSpin, artifactCrates,
       unlockedArtifacts: [...unlockedArtifacts],
-      equippedArtifacts: [...equippedArtifacts]
+      equippedArtifacts: [...equippedArtifacts],
+      artifactLevels: {...artifactLevels},
+      expeditionEnd, expeditionType
     });
     window.applyExtraSystemData = (extra) => {
       if (!extra) return;
@@ -6671,6 +6881,9 @@ playSound('coin');
       artifactCrates = Math.max(0, Number(extra.artifactCrates ?? 1));
       unlockedArtifacts = Array.isArray(extra.unlockedArtifacts) ? [...new Set(extra.unlockedArtifacts)] : [];
       equippedArtifacts = Array.isArray(extra.equippedArtifacts) ? [...new Set(extra.equippedArtifacts)].slice(0, 3) : [];
+      artifactLevels = (extra.artifactLevels && typeof extra.artifactLevels === 'object') ? {...extra.artifactLevels} : {};
+      expeditionEnd = Number(extra.expeditionEnd) || 0;
+      expeditionType = Number.isInteger(extra.expeditionType) ? extra.expeditionType : -1;
       syncFleetVehicles();
     };
 
@@ -6838,6 +7051,33 @@ playSound('coin');
         return `<article class="coop-challenge" data-longhaul="true" data-duration="${offer.durationMs}" style="--challenge-color:${offer.color}"><div class="coop-challenge-top"><div class="coop-challenge-art"><span class="coop-challenge-icon">${offer.icon}</span><span class="coop-difficulty-pill">${offer.label}</span></div><span class="coop-prize">⏱ ${durationLabel}</span></div><h5>${offer.title}</h5><p>${offer.description}</p><div class="coop-objective-chips">${objectives}</div><div class="coop-prize-row"><span class="coop-prize">🪙 +${formatMoney(offer.reward, 0)}</span><span class="coop-prize aroma">🌸 ${offer.aromaTokens} aroma kuponu</span></div><button class="coop-invite-offer" data-coop-action="invite-offer" data-offer="${offer.id}" ${canInvite ? '' : 'disabled'}>ARKADAŞINI DAVET ET&nbsp; ↗</button></article>`;
       }).join('');
       updateCoopBoardClock();
+      const pEl = document.getElementById('egg-prestige-val');
+      if (pEl && typeof getPendingGoldenYeast === 'function') {
+        const pend = getPendingGoldenYeast();
+        pEl.textContent = pend > 0 ? `${goldenYeast} (+${pend})` : `${goldenYeast}`;
+      }
+      if (expeditionType >= 0 && expeditionEnd > 0 && Date.now() >= expeditionEnd && !window._expNotified) {
+        window._expNotified = true;
+        setTopBanner('Tedarik Seferi döndü! KALINTI menüsünden ödülünü topla.', '#0d9488');
+      }
+      const prodEl = document.getElementById('production-rate');
+      if (prodEl && typeof activeMiniEventUntil !== 'undefined' && Date.now() < activeMiniEventUntil && activeMiniEvent) {
+        const evLeft = Math.ceil((activeMiniEventUntil - Date.now()) / 1000);
+        prodEl.textContent = `Üretim: ${formatMoney(getPassiveIncomePerSecond())}/sn · ${activeMiniEvent.id === 'festival' ? '🥐' : activeMiniEvent.id === 'rain' ? '✨' : '☕'} ${evLeft}s`;
+      }
+      if (document.getElementById('artifacts-modal')?.style.display === 'flex') renderExpeditionBox();
+      const carkLbl = document.getElementById('cark-pill-label');
+      if (carkLbl) {
+        const carkPill = document.getElementById('cark-nav-pill');
+        const wheelFree = (Date.now() - lastWheelSpin) >= 4 * 3600 * 1000 || lastDailyClaimDay !== todayKey();
+        if (carkPill) carkPill.style.boxShadow = wheelFree ? '0 0 12px rgba(250,204,21,0.85)' : '0 3px 10px rgba(0,0,0,0.25)';
+        if (Date.now() < wheelBoostUntil) {
+          const leftS = Math.ceil((wheelBoostUntil - Date.now()) / 1000);
+          carkLbl.textContent = `1.5x ${Math.floor(leftS / 60)}:${String(leftS % 60).padStart(2, '0')}`;
+        } else {
+          carkLbl.textContent = wheelFree ? 'ÇARK •' : 'ÇARK';
+        }
+      }
       if (coopState) updateCoopLiveHud(Object.values(coopState.rooms || {}).filter(Boolean).slice(-5).reverse());
     }
 
@@ -7078,6 +7318,20 @@ playSound('coin');
     }
     window.copyCoopCode = copyCoopCode;
 
+    window.useCoopAromaBoost = function() {
+      if (!window.BakeryProgress?.consumeCoopAromaToken()) {
+        setCoopStatus('Kullanılabilir aroma kuponun yok. Ekip görevlerinden kazanabilirsin.', true);
+        return;
+      }
+      wheelBoostUntil = Math.max(wheelBoostUntil, Date.now() + 30000);
+      if (typeof triggerRushHour === 'function') triggerRushHour();
+      renderCoopPanel();
+      updateUI();
+      playSound('cheer');
+      setCoopStatus('Aroma Kuponu kullanıldı! 30 saniye ekstra hız aktif.');
+      setTopBanner('Aroma Kuponu Aktif: 30sn Süper Hız!', '#db2777');
+    };
+
     async function sendCoopInvite(friendUid, offerId, buttonEl) {
       if (!coopState || !firebaseReady) {
         setCoopStatus('Önce çevrimiçi hesabına giriş yapmalısın.', true);
@@ -7271,6 +7525,33 @@ playSound('coin');
       initializeCoopSocial();
       updateCoopProgress();
       updateCoopBoardClock();
+      const pEl = document.getElementById('egg-prestige-val');
+      if (pEl && typeof getPendingGoldenYeast === 'function') {
+        const pend = getPendingGoldenYeast();
+        pEl.textContent = pend > 0 ? `${goldenYeast} (+${pend})` : `${goldenYeast}`;
+      }
+      if (expeditionType >= 0 && expeditionEnd > 0 && Date.now() >= expeditionEnd && !window._expNotified) {
+        window._expNotified = true;
+        setTopBanner('Tedarik Seferi döndü! KALINTI menüsünden ödülünü topla.', '#0d9488');
+      }
+      const prodEl = document.getElementById('production-rate');
+      if (prodEl && typeof activeMiniEventUntil !== 'undefined' && Date.now() < activeMiniEventUntil && activeMiniEvent) {
+        const evLeft = Math.ceil((activeMiniEventUntil - Date.now()) / 1000);
+        prodEl.textContent = `Üretim: ${formatMoney(getPassiveIncomePerSecond())}/sn · ${activeMiniEvent.id === 'festival' ? '🥐' : activeMiniEvent.id === 'rain' ? '✨' : '☕'} ${evLeft}s`;
+      }
+      if (document.getElementById('artifacts-modal')?.style.display === 'flex') renderExpeditionBox();
+      const carkLbl = document.getElementById('cark-pill-label');
+      if (carkLbl) {
+        const carkPill = document.getElementById('cark-nav-pill');
+        const wheelFree = (Date.now() - lastWheelSpin) >= 4 * 3600 * 1000 || lastDailyClaimDay !== todayKey();
+        if (carkPill) carkPill.style.boxShadow = wheelFree ? '0 0 12px rgba(250,204,21,0.85)' : '0 3px 10px rgba(0,0,0,0.25)';
+        if (Date.now() < wheelBoostUntil) {
+          const leftS = Math.ceil((wheelBoostUntil - Date.now()) / 1000);
+          carkLbl.textContent = `1.5x ${Math.floor(leftS / 60)}:${String(leftS % 60).padStart(2, '0')}`;
+        } else {
+          carkLbl.textContent = wheelFree ? 'ÇARK •' : 'ÇARK';
+        }
+      }
       if (coopState) updateCoopLiveHud(Object.values(coopState.rooms || {}).filter(Boolean).slice(-5).reverse());
     }, 1000);
 
