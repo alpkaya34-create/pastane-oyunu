@@ -837,17 +837,34 @@
           <span id="banner-text">Pastanenin içine girmek için dükkana dokun!</span>
         </div>
 
-        <div style="display:flex; gap:6px; align-self:flex-start; pointer-events:auto; margin-top:2px;">
-          <div id="egg-running-pill" style="background:rgba(37,99,235,0.92); color:#fff; font-size:10px; font-weight:900; padding:4px 10px; border-radius:14px; border:1px solid rgba(255,255,255,0.25); box-shadow:0 3px 10px rgba(0,0,0,0.25); display:flex; align-items:center; gap:4px;">
-            <span>🏃 AKIN:</span><span id="egg-running-val">x1.0</span>
+        <div style="display:flex; flex-wrap:wrap; gap:5px 6px; justify-content:center; align-items:center; width:100%; pointer-events:auto; margin-top:2px;">
+          <div id="egg-running-pill" style="background:rgba(37,99,235,0.92); color:#fff; font-size:10px; font-weight:900; padding:4px 10px; border-radius:14px; border:1px solid rgba(255,255,255,0.25); box-shadow:0 3px 10px rgba(0,0,0,0.25); display:flex; align-items:center; gap:5px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M13 2L4 14H11L9 22L20 10H13L13 2Z" fill="#fde047" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+            <span>AKIN:</span><span id="egg-running-val">x1.0</span>
           </div>
-          <div id="egg-silo-pill" onclick="openBuildingInfoModal('silo')" style="cursor:pointer; background:rgba(220,38,38,0.92); color:#fff; font-size:10px; font-weight:900; padding:4px 10px; border-radius:14px; border:1px solid rgba(255,255,255,0.25); box-shadow:0 3px 10px rgba(0,0,0,0.25); display:flex; align-items:center; gap:4px;">
-            <span>🏭 SİLO:</span><span id="egg-silo-val">Sv.1</span>
+          <div id="egg-silo-pill" onclick="openBuildingInfoModal('silo')" style="cursor:pointer; background:rgba(220,38,38,0.92); color:#fff; font-size:10px; font-weight:900; padding:4px 10px; border-radius:14px; border:1px solid rgba(255,255,255,0.25); box-shadow:0 3px 10px rgba(0,0,0,0.25); display:flex; align-items:center; gap:5px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M7 9C7 5.5 9.2 3 12 3C14.8 3 17 5.5 17 9V20H7V9Z" fill="#fecaca" stroke="#fff" stroke-width="1.8"/><path d="M7 13H17M7 17H17" stroke="#dc2626" stroke-width="1.6"/></svg>
+            <span>SİLO:</span><span id="egg-silo-val">Sv.1</span>
           </div>
-          <div id="egg-prestige-pill" onclick="openPrestigeModal()" style="cursor:pointer; background:rgba(147,51,234,0.92); color:#fff; font-size:10px; font-weight:900; padding:4px 10px; border-radius:14px; border:1px solid rgba(255,255,255,0.25); box-shadow:0 3px 10px rgba(0,0,0,0.25); display:flex; align-items:center; gap:4px;">
-            <span>✨ MAYA:</span><span id="egg-prestige-val">0</span>
+          <div id="egg-prestige-pill" onclick="openPrestigeModal()" style="cursor:pointer; background:rgba(147,51,234,0.92); color:#fff; font-size:10px; font-weight:900; padding:4px 10px; border-radius:14px; border:1px solid rgba(255,255,255,0.25); box-shadow:0 3px 10px rgba(0,0,0,0.25); display:flex; align-items:center; gap:5px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><polygon points="12,2 19,9 12,22 5,9" fill="#fde047" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            <span>MAYA:</span><span id="egg-prestige-val">0</span>
+          </div>
+          <div onclick="openDailyWheelModal(event)" style="cursor:pointer; background:rgba(217,119,6,0.92); color:#fff; font-size:10px; font-weight:900; padding:4px 9px; border-radius:14px; border:1px solid rgba(255,255,255,0.25); box-shadow:0 3px 10px rgba(0,0,0,0.25); display:flex; align-items:center; gap:4px;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#fde047" stroke-width="2"/><path d="M12 3V12L18 15" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+            <span>ÇARK</span>
+          </div>
+          <div onclick="openArtifactsModal(event)" style="cursor:pointer; background:rgba(13,148,136,0.92); color:#fff; font-size:10px; font-weight:900; padding:4px 9px; border-radius:14px; border:1px solid rgba(255,255,255,0.25); box-shadow:0 3px 10px rgba(0,0,0,0.25); display:flex; align-items:center; gap:4px;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M9 3H15L14 7C17 9 18 13 16 17C15 19 13.5 21 12 21C10.5 21 9 19 8 17C6 13 7 9 10 7L9 3Z" fill="#99f6e4" stroke="#fff" stroke-width="1.6"/></svg>
+            <span>KALINTI</span>
+          </div>
+          <div onclick="openLeaderboardModal(event)" style="cursor:pointer; background:rgba(30,41,59,0.92); color:#fef08a; font-size:10px; font-weight:900; padding:4px 9px; border-radius:14px; border:1px solid rgba(250,204,21,0.45); box-shadow:0 3px 10px rgba(0,0,0,0.25); display:flex; align-items:center; gap:4px;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M7 4H17V10C17 12.8 14.8 15 12 15C9.2 15 7 12.8 7 10V4Z" fill="#facc15" stroke="#fff" stroke-width="1.5"/><path d="M9 20H15M12 15V20" stroke="#fde047" stroke-width="2" stroke-linecap="round"/></svg>
+            <span>SIRALAMA</span>
           </div>
         </div>
+
+
 
         <div id="combo-container" class="combo-wrapper" style="display:none !important;">
           <div id="combo-label" class="combo-text">AROMA KOMBO x1.0</div>
@@ -856,6 +873,9 @@
           </div>
         </div>
       </div>
+
+      <div style="display:flex; flex-direction:column; align-items:center; width:100%; pointer-events:none;">
+      <div id="coop-live-hud" onclick="openCoopModal(event)" style="display:none; cursor:pointer; width:calc(100% - 40px); max-width:270px; margin:0 auto 6px; background:rgba(15,23,42,0.88); backdrop-filter:blur(8px); border:1px solid rgba(56,189,248,0.5); border-radius:10px; padding:4px 8px; color:#f8fafc; box-shadow:0 4px 12px rgba(0,0,0,0.35); pointer-events:auto;"></div>
 
       <!-- ALT KONTROL PANELİ -->
       <div class="hud-bottom-bar">
@@ -886,6 +906,7 @@
         <button class="circle-nav-btn" onclick="openSettingsModal(event)" title="Ayarlar">
           <svg viewBox="0 0 24 24" fill="#64748b"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
         </button>
+      </div>
       </div>
     </div>
 
@@ -1463,6 +1484,74 @@
         </p>
         <div id="prestige-stats" style="background:rgba(255,255,255,0.05); border-radius:10px; padding:10px; margin-bottom:12px; text-align:left; font-size:11px;"></div>
         <button id="btn-do-prestige" class="upgrade-btn" style="width:100%; padding:10px; font-size:12px; border-radius:10px; background:linear-gradient(90deg,#9333ea,#ec4899);" onclick="performPrestige()">YENİ ŞUBE AÇ (PRESTİJ)</button>
+      </div>
+    </div>
+
+
+    <!-- GÜNLÜK TAKVİM & ŞANS ÇARKI MODALI -->
+    <div id="daily-wheel-modal" class="game-modal" onclick="closeDailyWheelModal()">
+      <div class="game-modal-card progress-card custom-scroll" onclick="event.stopPropagation()">
+        <div class="progress-heading">
+          <h3>Günlük Ödüller & Şans Çarkı</h3>
+          <button aria-label="Kapat" onclick="closeDailyWheelModal()">✕</button>
+        </div>
+        <div style="margin-bottom:12px;">
+          <div style="font-size:11px; font-weight:800; color:#fef08a; margin-bottom:6px;">7 GÜNLÜK ŞEF TAKVİMİ</div>
+          <div id="daily-calendar-grid" style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px;"></div>
+        </div>
+        <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(250,204,21,0.35); border-radius:12px; padding:12px; text-align:center;">
+          <div style="font-size:11px; font-weight:800; color:#38bdf8; margin-bottom:8px;">ŞANS ÇARKI (4 SAATTE BİR ÜCRETSİZ)</div>
+          <div style="position:relative; width:170px; height:170px; margin:0 auto 10px;">
+            <div style="position:absolute; top:-8px; left:50%; transform:translateX(-50%); width:0; height:0; border-left:8px solid transparent; border-right:8px solid transparent; border-top:14px solid #facc15; z-index:5;"></div>
+            <svg id="lucky-wheel-svg" viewBox="0 0 200 200" style="width:170px; height:170px; transition:transform 3.2s cubic-bezier(0.17,0.67,0.12,0.99); border-radius:50%; border:4px solid #facc15;">
+              <path d="M100,100 L100,0 A100,100 0 0,1 186.6,50 Z" fill="#0284c7"/>
+              <path d="M100,100 L186.6,50 A100,100 0 0,1 186.6,150 Z" fill="#059669"/>
+              <path d="M100,100 L186.6,150 A100,100 0 0,1 100,200 Z" fill="#7c3aed"/>
+              <path d="M100,100 L100,200 A100,100 0 0,1 13.4,150 Z" fill="#d97706"/>
+              <path d="M100,100 L13.4,150 A100,100 0 0,1 13.4,50 Z" fill="#dc2626"/>
+              <path d="M100,100 L13.4,50 A100,100 0 0,1 100,0 Z" fill="#db2777"/>
+              <text x="100" y="38" fill="#fff" font-size="11" font-weight="900" text-anchor="middle" dominant-baseline="middle" transform="rotate(30 100 100)">NAKİT</text>
+              <text x="100" y="38" fill="#fff" font-size="11" font-weight="900" text-anchor="middle" dominant-baseline="middle" transform="rotate(90 100 100)">2x HIZ</text>
+              <text x="100" y="38" fill="#fff" font-size="11" font-weight="900" text-anchor="middle" dominant-baseline="middle" transform="rotate(150 100 100)">+2 MAYA</text>
+              <text x="100" y="38" fill="#fff" font-size="11" font-weight="900" text-anchor="middle" dominant-baseline="middle" transform="rotate(210 100 100)">SANDIK</text>
+              <text x="100" y="38" fill="#fff" font-size="11" font-weight="900" text-anchor="middle" dominant-baseline="middle" transform="rotate(270 100 100)">AKIN</text>
+              <text x="100" y="38" fill="#fff" font-size="11" font-weight="900" text-anchor="middle" dominant-baseline="middle" transform="rotate(330 100 100)">BÜYÜK</text>
+              <circle cx="100" cy="100" r="18" fill="#0f172a" stroke="#facc15" stroke-width="3"/>
+            </svg>
+          </div>
+          <button id="spin-wheel-btn" class="progress-primary" onclick="spinLuckyWheel()" style="width:100%;">ÇARKI ÇEVİR</button>
+          <div id="wheel-status-text" style="font-size:11px; color:#cbd5e1; margin-top:6px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FIRIN KALINTILARI MODALI -->
+    <div id="artifacts-modal" class="game-modal" onclick="closeArtifactsModal()">
+      <div class="game-modal-card progress-card custom-scroll" onclick="event.stopPropagation()">
+        <div class="progress-heading">
+          <h3>Fırın Kalıntıları (En Fazla 3 Takılır)</h3>
+          <button aria-label="Kapat" onclick="closeArtifactsModal()">✕</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(13,148,136,0.18); border:1px solid rgba(45,212,191,0.4); border-radius:10px; padding:8px 10px; margin-bottom:10px; font-size:11px;">
+          <span>Sandık: <strong id="artifact-crate-count" style="color:#fef08a;">0</strong></span>
+          <div style="display:flex; gap:6px;">
+            <button onclick="openArtifactCrate('crate')" style="padding:5px 9px; border:none; border-radius:8px; background:#14b8a6; color:#042f2e; font-weight:900; font-size:10px; cursor:pointer;">SANDIK AÇ</button>
+            <button onclick="openArtifactCrate('yeast')" style="padding:5px 9px; border:none; border-radius:8px; background:#9333ea; color:#fff; font-weight:900; font-size:10px; cursor:pointer;">5 MAYA İLE AÇ</button>
+          </div>
+        </div>
+        <div id="artifacts-list" style="display:grid; gap:8px;"></div>
+      </div>
+    </div>
+
+    <!-- MAHALLE LİDERLİK TABLOSU MODALI -->
+    <div id="leaderboard-modal" class="game-modal" onclick="closeLeaderboardModal()">
+      <div class="game-modal-card progress-card custom-scroll" onclick="event.stopPropagation()">
+        <div class="progress-heading">
+          <h3>Mahalle Liderlik Tablosu</h3>
+          <button aria-label="Kapat" onclick="closeLeaderboardModal()">✕</button>
+        </div>
+        <p class="progress-intro">En zengin ve en çok Altın Maya toplayan pastane şefleri (canlı sıralama).</p>
+        <div id="leaderboard-list" style="display:grid; gap:6px;">Yükleniyor...</div>
       </div>
     </div>
 
@@ -3940,7 +4029,7 @@ for (let i = 0; i < 6; i++) {
 
       // Başlangıç pozisyonunu garantiye al
       deliveryVehicle.position.z = 6.2;
-      deliveryVehicle.rotation.y = -Math.PI / 2;
+      deliveryVehicle.rotation.y = Math.PI / 2;
 
       // GSAP Timeline ile ışınlanmasız, akıcı hareket zinciri
       const tl = gsap.timeline();
@@ -3959,7 +4048,7 @@ for (let i = 0; i < 6; i++) {
         ease: "power1.inOut"
       }, "turn1")
       .to(deliveryVehicle.rotation, {
-        y: Math.PI / 2, // -90 dereceden +90 dereceye yumuşak dönüş
+        y: -Math.PI / 2, // +90 dereceden -90 dereceye (sola) yumuşak dönüş
         duration: 0.7,
         ease: "power1.inOut"
       }, "turn1")
@@ -3984,11 +4073,11 @@ playSound('coin');
         ease: "power1.inOut"
       }, "turn2")
       .to(deliveryVehicle.rotation, {
-        y: Math.PI * 1.5,
+        y: -Math.PI * 1.5,
         duration: 0.7,
         ease: "power1.inOut",
         onComplete: () => {
-          deliveryVehicle.rotation.y = -Math.PI / 2;
+          deliveryVehicle.rotation.y = Math.PI / 2;
           bikeState.isDelivering = false;
         }
       }, "turn2");
@@ -5327,15 +5416,41 @@ playSound('coin');
         btn.innerText = '🏭 EKSTRA SİLO AL (+3 SEVİYE · ₺29,99)';
         btn.disabled = false;
       } else {
-        title.innerText = '🚚 KARGO & DAĞITIM HANGARI';
-        desc.innerText = 'Kargo Hangarı kurye filosunun hızını ve tur başına taşıdığı sipariş değerini yönetir. Kuryeler buradan yüklenip mahalleye dağılır.';
+        title.innerText = 'KARGO HANGARI & FİLO';
+        desc.innerText = 'Egg, Inc. tarzı sevkiyat merkezi: Filona yeni araçlar ekleyerek teslimat kapasiteni ve pasif gelirini katla.';
         const bikeCost = getUpgradeCost(upgrades.bike);
+        const vehicleSvgs = [
+          '<svg width="34" height="24" viewBox="0 0 36 24" fill="none"><circle cx="8" cy="18" r="4" stroke="#f8fafc" stroke-width="2"/><circle cx="28" cy="18" r="4" stroke="#f8fafc" stroke-width="2"/><path d="M8 18L15 10H24L28 18M19 10L22 5H26" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round"/><rect x="5" y="7" width="8" height="6" rx="1.5" fill="#f59e0b"/></svg>',
+          '<svg width="34" height="24" viewBox="0 0 36 24" fill="none"><circle cx="8" cy="18" r="4" stroke="#86efac" stroke-width="2"/><circle cx="28" cy="18" r="4" stroke="#86efac" stroke-width="2"/><path d="M8 18L16 9L23 18M16 9L25 9L28 18" stroke="#22c55e" stroke-width="2" stroke-linecap="round"/><rect x="21" y="5" width="7" height="4" rx="1" fill="#fde047"/></svg>',
+          '<svg width="34" height="24" viewBox="0 0 36 24" fill="none"><rect x="3" y="6" width="22" height="11" rx="2" fill="#38bdf8"/><path d="M25 9H31L33 13V17H25V9Z" fill="#0284c7"/><circle cx="9" cy="18" r="3" fill="#0f172a" stroke="#e2e8f0" stroke-width="1.5"/><circle cx="28" cy="18" r="3" fill="#0f172a" stroke="#e2e8f0" stroke-width="1.5"/><path d="M13 8L10 12H14L12 15" stroke="#fef08a" stroke-width="1.5" stroke-linecap="round"/></svg>',
+          '<svg width="34" height="24" viewBox="0 0 36 24" fill="none"><rect x="2" y="4" width="23" height="13" rx="2" fill="#f8fafc"/><path d="M25 8H32L34 12V17H25V8Z" fill="#64748b"/><circle cx="8" cy="18" r="3" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/><circle cx="29" cy="18" r="3" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/><path d="M11 8V13M8.5 10.5H13.5" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round"/></svg>',
+          '<svg width="34" height="24" viewBox="0 0 36 24" fill="none"><ellipse cx="18" cy="12" rx="10" ry="4" fill="#a855f7" stroke="#e9d5ff" stroke-width="1.5"/><path d="M4 8H12M24 8H32" stroke="#00f2fe" stroke-width="2" stroke-linecap="round"/><rect x="13" y="15" width="10" height="5" rx="1" fill="#facc15"/></svg>'
+        ];
+        const perTrip = bikeState.deliveryReward * getTierMultiplier() * getThemeIncomeMultiplier() * INCOME_MULTIPLIER * getFleetMultiplier();
+        const fleetCards = [
+          `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:rgba(16,185,129,0.14); border:1px solid rgba(52,211,153,0.4); border-radius:10px; padding:7px 9px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              ${vehicleSvgs[0]}
+              <div><div style="font-size:11px; font-weight:900; color:#fff;">Kurye Scooter (Sv.${upgrades.bike.level})</div><div style="font-size:10px; color:#86efac;">${formatMoney(perTrip, 0)} / tur</div></div>
+            </div>
+            <span style="font-size:10px; font-weight:900; color:#4ade80;">AKTİF</span>
+          </div>`
+        ].concat(FLEET_TIERS.map((ft, idx) => {
+          const unlocked = idx < fleetLevel;
+          const isNext = idx === fleetLevel;
+          return `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:${unlocked ? 'rgba(56,189,248,0.14)' : 'rgba(255,255,255,0.04)'}; border:1px solid ${unlocked ? 'rgba(56,189,248,0.45)' : 'rgba(255,255,255,0.12)'}; border-radius:10px; padding:7px 9px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              ${vehicleSvgs[idx + 1]}
+              <div><div style="font-size:11px; font-weight:900; color:${unlocked ? '#fff' : '#cbd5e1'};">${ft.name}</div><div style="font-size:10px; color:#38bdf8;">x${ft.mult.toFixed(1)} Kapasite</div></div>
+            </div>
+            ${unlocked ? '<span style="font-size:10px; font-weight:900; color:#38bdf8;">AKTİF</span>' : isNext ? `<button onclick="buyFleetVehicle()" ${playerMoney < ft.cost ? 'disabled' : ''} style="padding:5px 8px; border:none; border-radius:7px; background:${playerMoney >= ft.cost ? '#10b981' : '#334155'}; color:#fff; font-weight:900; font-size:10px; cursor:pointer;">${formatMoney(ft.cost, 0)}</button>` : '<span style="font-size:10px; color:#64748b; font-weight:800;">KİLİTLİ</span>'}
+          </div>`;
+        })).join('');
         bstats.innerHTML =
-          `<div class="stat-row"><span>Filo / Kurye Seviyesi:</span><span class="stat-val">Seviye ${upgrades.bike.level}</span></div>` +
-          `<div class="stat-row"><span>Tamamlanan Teslimat:</span><span class="stat-val">${stats.deliveriesDone.toLocaleString()}</span></div>` +
-          `<div class="stat-row"><span>Tur Başına Kazanç:</span><span class="stat-val" style="color:#4ade80;">${formatMoney(bikeState.deliveryReward * getTierMultiplier() * getThemeIncomeMultiplier() * INCOME_MULTIPLIER)}</span></div>`;
+          `<div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:6px;"><span>Sevkiyat Çarpanı: <strong style="color:#38bdf8;">x${getFleetMultiplier().toFixed(1)}</strong></span><span>Teslimat: <strong>${stats.deliveriesDone.toLocaleString()}</strong></span></div>` +
+          `<div style="display:grid; gap:6px; max-height:210px; overflow-y:auto;">${fleetCards}</div>`;
         btn.style.background = '#10b981';
-        btn.innerText = `FİLOYU GÜÇLENDİR (${formatMoney(bikeCost, 0)})`;
+        btn.innerText = `SCOOTER HIZINI ARTIR (${formatMoney(bikeCost, 0)})`;
         btn.disabled = playerMoney < bikeCost;
       }
       modal.style.display = 'flex';
@@ -5519,11 +5634,7 @@ playSound('coin');
       camera.position.x = currentLookAt.x + 19.5; camera.position.z = currentLookAt.z + 19.0;
     });
     window.addEventListener('pointerup', () => { isPanning = false; });
-    wrapper.addEventListener('wheel', (e) => {
-      if (isInsideBakery || !isGameActive()) return;
-      camera.zoom = THREE.MathUtils.clamp(camera.zoom - e.deltaY * 0.001, 0.75, 1.75);
-      camera.updateProjectionMatrix();
-    }, { passive: true });
+    // Yakınlaştırma/uzaklaştırma devre dışı — sadece kamera sürükleme (pan) aktif.
 // Gece - Şafak - Gündüz - Gün Batımı yumuşak renk geçiş nesneleri
     const SKY_DAY = new THREE.Color('#4ade80');       // Kar gibi soluk değil, canlı taze yeşil
     const SKY_SUNSET = new THREE.Color('#ea580c');    // Sıcak gün batımı
@@ -6185,6 +6296,13 @@ playSound('coin');
           tree.rotation.x = sway * 0.35;
         }
       }
+      if (typeof fleetMeshes !== 'undefined') {
+        for (const fv of fleetMeshes) {
+          fv.group.position.x += fv.dir * fv.speed;
+          if (fv.dir > 0 && fv.group.position.x > 36) fv.group.position.x = -32;
+          if (fv.dir < 0 && fv.group.position.x < -32) fv.group.position.x = 36;
+        }
+      }
       renderer.render(scene, camera);
     }
     animate();
@@ -6311,6 +6429,251 @@ playSound('coin');
       }
       return deck;
     }
+    // =========================================================================
+    // EKSTRA SİSTEMLER: FİLO GARAJI, GÜNLÜK TAKVİM & ÇARK, KALINTILAR, LİDERLİK
+    // =========================================================================
+    let fleetLevel = 0; // 0: sadece scooter, 1..4: ek araçlar
+    const FLEET_TIERS = [
+      { name: 'Bisikletli Kurye', mult: 1.5, cost: 2500, color: 0x22c55e },
+      { name: 'Elektrikli Van', mult: 2.5, cost: 25000, color: 0x38bdf8 },
+      { name: 'Soğutuculu Kamyonet', mult: 4.0, cost: 250000, color: 0xf8fafc },
+      { name: 'Hiper Kargo Dronu', mult: 7.0, cost: 2500000, color: 0xa855f7 }
+    ];
+    const fleetMeshes = [];
+    function getFleetMultiplier() {
+      let m = 1;
+      for (let i = 0; i < fleetLevel && i < FLEET_TIERS.length; i++) m *= FLEET_TIERS[i].mult;
+      return m;
+    }
+    function syncFleetVehicles() {
+      while (fleetMeshes.length < fleetLevel && fleetMeshes.length < FLEET_TIERS.length) {
+        const idx = fleetMeshes.length;
+        const spec = FLEET_TIERS[idx];
+        const g = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.7, 2.0), new THREE.MeshLambertMaterial({ color: spec.color }));
+        body.position.y = 0.55; g.add(body);
+        const cab = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.5, 0.8), new THREE.MeshLambertMaterial({ color: 0x1e293b }));
+        cab.position.set(0, 0.9, 0.45); g.add(cab);
+        g.position.set(-22 + idx * 9, 0, idx % 2 ? 6.2 : 7.8);
+        g.rotation.y = idx % 2 ? Math.PI / 2 : -Math.PI / 2;
+        scene.add(g);
+        fleetMeshes.push({ group: g, dir: idx % 2 ? 1 : -1, speed: 0.08 + idx * 0.025 });
+      }
+    }
+    window.buyFleetVehicle = function() {
+      if (fleetLevel >= FLEET_TIERS.length) return;
+      const spec = FLEET_TIERS[fleetLevel];
+      if (playerMoney < spec.cost) { setTopBanner('Yetersiz bakiye!', '#dc2626'); return; }
+      playerMoney -= spec.cost;
+      fleetLevel++;
+      syncFleetVehicles();
+      updateUI();
+      saveGameToCloud();
+      openBuildingInfoModal('depot');
+      playSound('cheer');
+      setTopBanner(`${spec.name} filoya katıldı!`, '#047857');
+    };
+
+    // GÜNLÜK TAKVİM & ŞANS ÇARKI
+    let dailyStreak = 0;
+    let lastDailyClaimDay = '';
+    let lastWheelSpin = 0;
+    let wheelBoostUntil = 0;
+    let wheelAngle = 0;
+    const DAILY_REWARDS = [
+      { label: '$2.5K', fn: () => { playerMoney += 2500 * getTierMultiplier(); } },
+      { label: '2x Hız', fn: () => { wheelBoostUntil = Math.max(wheelBoostUntil, Date.now() + 180000); } },
+      { label: '+1 Maya', fn: () => { goldenYeast += 1; } },
+      { label: '$25K', fn: () => { playerMoney += 25000 * getTierMultiplier(); } },
+      { label: '+3 Maya', fn: () => { goldenYeast += 3; } },
+      { label: '$250K', fn: () => { playerMoney += 250000 * getTierMultiplier(); } },
+      { label: '+10 Maya & Sandık', fn: () => { goldenYeast += 10; artifactCrates += 1; } }
+    ];
+    function todayKey() { return new Date().toISOString().slice(0, 10); }
+    window.openDailyWheelModal = function(ev) {
+      ev?.stopPropagation();
+      const grid = document.getElementById('daily-calendar-grid');
+      const today = todayKey();
+      const canClaimToday = lastDailyClaimDay !== today;
+      grid.innerHTML = DAILY_REWARDS.map((r, i) => {
+        const claimedDay = i < dailyStreak;
+        const isCurrent = i === (dailyStreak % 7) && canClaimToday;
+        return `<button onclick="claimDailyReward(${i})" ${isCurrent ? '' : 'disabled'} style="padding:7px 4px; border-radius:8px; border:1px solid ${isCurrent ? '#facc15' : 'rgba(255,255,255,0.15)'}; background:${claimedDay ? 'rgba(16,185,129,0.25)' : isCurrent ? 'rgba(234,179,8,0.28)' : 'rgba(255,255,255,0.05)'}; color:#fff; font-size:10px; font-weight:800; cursor:${isCurrent ? 'pointer' : 'default'};">
+          <div>${i + 1}. Gün</div>
+          <div style="color:#fef08a; margin-top:2px;">${claimedDay ? '✓ ALINDI' : r.label}</div>
+        </button>`;
+      }).join('');
+      const spinReadyIn = Math.max(0, 4 * 3600 * 1000 - (Date.now() - lastWheelSpin));
+      const sBtn = document.getElementById('spin-wheel-btn');
+      const sTxt = document.getElementById('wheel-status-text');
+      if (spinReadyIn <= 0) {
+        sBtn.disabled = false; sBtn.textContent = 'ÇARKI ÇEVİR (ÜCRETSİZ)';
+        sTxt.textContent = 'Şansını dene!';
+      } else {
+        sBtn.disabled = true; sBtn.textContent = 'BEKLEMEDE';
+        const mins = Math.ceil(spinReadyIn / 60000);
+        sTxt.textContent = `Sonraki ücretsiz çevirme: ${Math.floor(mins / 60)} sa ${mins % 60} dk`;
+      }
+      document.getElementById('daily-wheel-modal').style.display = 'flex';
+    };
+    window.closeDailyWheelModal = function() { document.getElementById('daily-wheel-modal').style.display = 'none'; };
+    window.claimDailyReward = function(idx) {
+      const today = todayKey();
+      if (lastDailyClaimDay === today || idx !== (dailyStreak % 7)) return;
+      DAILY_REWARDS[idx].fn();
+      dailyStreak = (dailyStreak + 1) % 7 || 7;
+      lastDailyClaimDay = today;
+      updateUI(); saveGameToCloud(); playSound('cheer');
+      setTopBanner(`Günlük ödül alındı: ${DAILY_REWARDS[idx].label}!`, '#047857');
+      openDailyWheelModal();
+    };
+    window.spinLuckyWheel = function() {
+      if (Date.now() - lastWheelSpin < 4 * 3600 * 1000) return;
+      lastWheelSpin = Date.now();
+      const slice = Math.floor(Math.random() * 6);
+      const targetMod = (360 - slice * 60 - 30 + 360) % 360;
+      wheelAngle = wheelAngle - (wheelAngle % 360) + 1440 + targetMod;
+      document.getElementById('lucky-wheel-svg').style.transform = `rotate(${wheelAngle}deg)`;
+      document.getElementById('spin-wheel-btn').disabled = true;
+      setTimeout(() => {
+        const rewards = [
+          { msg: `+$${Math.floor(15000 * getTierMultiplier()).toLocaleString('tr-TR')} Nakit!`, fn: () => { playerMoney += 15000 * getTierMultiplier(); } },
+          { msg: '3 Dakika 2x Gelir Hızı!', fn: () => { wheelBoostUntil = Math.max(wheelBoostUntil, Date.now() + 180000); } },
+          { msg: '+2 Altın Maya!', fn: () => { goldenYeast += 2; } },
+          { msg: '+1 Kalıntı Sandığı!', fn: () => { artifactCrates += 1; } },
+          { msg: '+50 Müşteri Akını!', fn: () => { stats.customersServed += 50; playerMoney += 5000 * getTierMultiplier(); } },
+          { msg: `BÜYÜK İKRAMİYE: +$${Math.floor(100000 * getTierMultiplier()).toLocaleString('tr-TR')}!`, fn: () => { playerMoney += 100000 * getTierMultiplier(); } }
+        ];
+        rewards[slice].fn();
+        updateUI(); saveGameToCloud(); playSound('cheer');
+        document.getElementById('wheel-status-text').textContent = 'Kazanılan: ' + rewards[slice].msg;
+        setTopBanner('Çark Ödülü: ' + rewards[slice].msg, '#0284c7');
+      }, 3300);
+    };
+
+    // FIRIN KALINTILARI (ARTIFACTS)
+    let artifactCrates = 1;
+    let unlockedArtifacts = [];
+    let equippedArtifacts = [];
+    const ARTIFACTS_CATALOG = [
+      { id: 'rolling_pin', name: 'Altın Merdane', desc: 'Tüm pasif üretimi +%25 artırır.', bonusType: 'passive', bonusVal: 0.25 },
+      { id: 'thermostat', name: 'Kuantum Termostat', desc: 'Tüm pasif üretimi +%35 artırır.', bonusType: 'passive', bonusVal: 0.35 },
+      { id: 'whisk', name: 'Mıknatıslı Çırpıcı', desc: 'Drone ve hediye ödüllerini +%40 artırır.', bonusType: 'drone', bonusVal: 0.40 },
+      { id: 'yeast_stone', name: 'Süper Maya Taşı', desc: 'Altın Maya kazancını +%50 artırır.', bonusType: 'yeast', bonusVal: 0.50 },
+      { id: 'turbo_engine', name: 'Ekspres Turbo', desc: 'Kurye teslimat gelirini +%45 artırır.', bonusType: 'delivery', bonusVal: 0.45 },
+      { id: 'royal_glass', name: 'Kraliyet Vitrin Camı', desc: 'Tüm pasif üretimi +%30 artırır.', bonusType: 'passive', bonusVal: 0.30 }
+    ];
+    function getArtifactBonus(type) {
+      return equippedArtifacts.reduce((sum, id) => {
+        const a = ARTIFACTS_CATALOG.find(x => x.id === id);
+        return sum + (a && a.bonusType === type ? a.bonusVal : 0);
+      }, 0);
+    }
+    window.openArtifactsModal = function(ev) {
+      ev?.stopPropagation();
+      document.getElementById('artifact-crate-count').textContent = artifactCrates;
+      const list = document.getElementById('artifacts-list');
+      list.innerHTML = ARTIFACTS_CATALOG.map(a => {
+        const owned = unlockedArtifacts.includes(a.id);
+        const eq = equippedArtifacts.includes(a.id);
+        return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; border-radius:10px; background:${eq ? 'rgba(20,184,166,0.22)' : 'rgba(255,255,255,0.05)'}; border:1px solid ${eq ? '#2dd4bf' : 'rgba(255,255,255,0.12)'};">
+          <div>
+            <div style="font-size:12px; font-weight:900; color:${owned ? '#fef08a' : '#64748b'};">${a.name}</div>
+            <div style="font-size:10px; color:#cbd5e1;">${a.desc}</div>
+          </div>
+          ${owned ? `<button onclick="toggleEquipArtifact('${a.id}')" style="padding:6px 10px; border:none; border-radius:8px; background:${eq ? '#dc2626' : '#0ea5e9'}; color:#fff; font-weight:800; font-size:10px; cursor:pointer;">${eq ? 'ÇIKAR' : 'TAK'}</button>` : '<span style="font-size:10px; color:#64748b; font-weight:800;">KİLİTLİ</span>'}
+        </div>`;
+      }).join('');
+      document.getElementById('artifacts-modal').style.display = 'flex';
+    };
+    window.closeArtifactsModal = function() { document.getElementById('artifacts-modal').style.display = 'none'; };
+    window.openArtifactCrate = function(mode) {
+      if (mode === 'crate') {
+        if (artifactCrates <= 0) { setTopBanner('Kalıntı sandığın yok! Çark veya takvimden kazanabilirsin.', '#dc2626'); return; }
+        artifactCrates--;
+      } else {
+        if (goldenYeast < 5) { setTopBanner('5 Altın Maya gerekli!', '#dc2626'); return; }
+        goldenYeast -= 5;
+      }
+      const locked = ARTIFACTS_CATALOG.filter(a => !unlockedArtifacts.includes(a.id));
+      const pool = locked.length ? locked : ARTIFACTS_CATALOG;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      if (!unlockedArtifacts.includes(pick.id)) {
+        unlockedArtifacts.push(pick.id);
+        setTopBanner(`Yeni Kalıntı Açıldı: ${pick.name}!`, '#0d9488');
+      } else {
+        playerMoney += 50000 * getTierMultiplier();
+        setTopBanner(`${pick.name} zaten sende var! +$${Math.floor(50000 * getTierMultiplier()).toLocaleString('tr-TR')} bonus.`, '#0284c7');
+      }
+      updateUI(); saveGameToCloud(); playSound('cheer'); openArtifactsModal();
+    };
+    window.toggleEquipArtifact = function(id) {
+      if (!unlockedArtifacts.includes(id)) return;
+      if (equippedArtifacts.includes(id)) {
+        equippedArtifacts = equippedArtifacts.filter(x => x !== id);
+      } else {
+        if (equippedArtifacts.length >= 3) { setTopBanner('En fazla 3 kalıntı aynı anda takılabilir!', '#dc2626'); return; }
+        equippedArtifacts.push(id);
+      }
+      updateUI(); saveGameToCloud(); openArtifactsModal();
+    };
+
+    // MAHALLE LİDERLİK TABLOSU
+    function publishLeaderboardScore() {
+      if (!firebaseReady || !firebaseDb || !firebaseUser) return;
+      const name = (coopState?.profile?.name) || `Şef ${firebaseUser.uid.slice(0, 5)}`;
+      firebaseDb.ref(`global/leaderboard/wealth/${firebaseUser.uid}`).set({
+        name,
+        totalEarned: Math.floor(stats.totalMoneyEarned || 0),
+        goldenYeast: Math.floor(goldenYeast || 0),
+        tier: currentTier,
+        updatedAt: Date.now()
+      }).catch(() => {});
+    }
+    window.openLeaderboardModal = function(ev) {
+      ev?.stopPropagation();
+      publishLeaderboardScore();
+      const box = document.getElementById('leaderboard-list');
+      box.innerHTML = 'Sıralama yükleniyor...';
+      document.getElementById('leaderboard-modal').style.display = 'flex';
+      if (!firebaseReady || !firebaseDb) {
+        box.innerHTML = '<div style="font-size:11px; color:#fb7185;">Çevrimiçi sıralama için Firebase bağlantısı gerekli.</div>';
+        return;
+      }
+      firebaseDb.ref('global/leaderboard/wealth').orderByChild('totalEarned').limitToLast(20).once('value').then(snap => {
+        const val = snap.val() || {};
+        const rows = Object.entries(val).map(([uid, d]) => ({ uid, ...d })).sort((a, b) => (b.totalEarned || 0) - (a.totalEarned || 0));
+        if (!rows.length) { box.innerHTML = 'Henüz kayıt yok.'; return; }
+        box.innerHTML = rows.map((r, i) => {
+          const isMe = firebaseUser && r.uid === firebaseUser.uid;
+          const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
+          return `<div style="display:flex; justify-content:space-between; align-items:center; padding:7px 10px; border-radius:8px; background:${isMe ? 'rgba(14,165,233,0.22)' : 'rgba(255,255,255,0.05)'}; border:1px solid ${isMe ? '#38bdf8' : 'rgba(255,255,255,0.1)'}; font-size:11px;">
+            <span><strong>${medal}</strong> ${escapeCoopText(r.name || 'Şef')} <small style="color:#94a3b8;">(Aşama ${r.tier || 1})</small></span>
+            <span style="color:#fef08a; font-weight:900;">${formatMoney(r.totalEarned || 0, 0)} · ${r.goldenYeast || 0} Maya</span>
+          </div>`;
+        }).join('');
+      }).catch(() => { box.innerHTML = 'Sıralama okunamadı.'; });
+    };
+    window.closeLeaderboardModal = function() { document.getElementById('leaderboard-modal').style.display = 'none'; };
+
+    // Cloud save / load köprüsü
+    window.getExtraSystemData = () => ({
+      fleetLevel, dailyStreak, lastDailyClaimDay, lastWheelSpin, artifactCrates,
+      unlockedArtifacts: [...unlockedArtifacts],
+      equippedArtifacts: [...equippedArtifacts]
+    });
+    window.applyExtraSystemData = (extra) => {
+      if (!extra) return;
+      fleetLevel = Math.min(FLEET_TIERS.length, Math.max(0, Number(extra.fleetLevel) || 0));
+      dailyStreak = Math.max(0, Number(extra.dailyStreak) || 0);
+      lastDailyClaimDay = typeof extra.lastDailyClaimDay === 'string' ? extra.lastDailyClaimDay : '';
+      lastWheelSpin = Number(extra.lastWheelSpin) || 0;
+      artifactCrates = Math.max(0, Number(extra.artifactCrates ?? 1));
+      unlockedArtifacts = Array.isArray(extra.unlockedArtifacts) ? [...new Set(extra.unlockedArtifacts)] : [];
+      equippedArtifacts = Array.isArray(extra.equippedArtifacts) ? [...new Set(extra.equippedArtifacts)].slice(0, 3) : [];
+      syncFleetVehicles();
+    };
+
     let coopState = null;
     let coopBoardPeriod = -1;
     let coopOffers = [];
@@ -6475,6 +6838,7 @@ playSound('coin');
         return `<article class="coop-challenge" data-longhaul="true" data-duration="${offer.durationMs}" style="--challenge-color:${offer.color}"><div class="coop-challenge-top"><div class="coop-challenge-art"><span class="coop-challenge-icon">${offer.icon}</span><span class="coop-difficulty-pill">${offer.label}</span></div><span class="coop-prize">⏱ ${durationLabel}</span></div><h5>${offer.title}</h5><p>${offer.description}</p><div class="coop-objective-chips">${objectives}</div><div class="coop-prize-row"><span class="coop-prize">🪙 +${formatMoney(offer.reward, 0)}</span><span class="coop-prize aroma">🌸 ${offer.aromaTokens} aroma kuponu</span></div><button class="coop-invite-offer" data-coop-action="invite-offer" data-offer="${offer.id}" ${canInvite ? '' : 'disabled'}>ARKADAŞINI DAVET ET&nbsp; ↗</button></article>`;
       }).join('');
       updateCoopBoardClock();
+      if (coopState) updateCoopLiveHud(Object.values(coopState.rooms || {}).filter(Boolean).slice(-5).reverse());
     }
 
     function updateCoopBoardClock() {
@@ -6493,9 +6857,48 @@ playSound('coin');
       timer.textContent = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
     }
 
+    function updateCoopLiveHud(rooms) {
+      const hud = document.getElementById('coop-live-hud');
+      if (!hud) return;
+      const activeRooms = (rooms || []).filter(r => r && r.status === 'active');
+      if (!activeRooms.length) {
+        hud.style.display = 'none';
+        hud.innerHTML = '';
+        return;
+      }
+      const room = activeRooms[0];
+      const challenge = room.challenge || {};
+      const objectives = getCoopObjectives(challenge);
+      const remaining = Math.max(0, Math.ceil((Number(room.endsAt) - Date.now()) / 1000));
+      const rowsHtml = objectives.map(obj => {
+        const total = getCoopObjectiveProgress(room, obj.metric);
+        const pct = Math.min(100, Math.floor((total / obj.target) * 100));
+        return `<div style="margin-top:3px;">
+          <div style="display:flex; justify-content:space-between; font-size:9px; color:#cbd5e1; font-weight:700;">
+            <span>${escapeCoopText(COOP_METRICS[obj.metric]?.label || obj.metric)}</span>
+            <span>${Math.floor(Math.min(obj.target, total)).toLocaleString('tr-TR')} / ${obj.target.toLocaleString('tr-TR')} (%${pct})</span>
+          </div>
+          <div style="height:4px; background:rgba(255,255,255,0.12); border-radius:3px; overflow:hidden; margin-top:1px;">
+            <div style="height:100%; width:${pct}%; background:linear-gradient(90deg,#38bdf8,#34d399); border-radius:3px;"></div>
+          </div>
+        </div>`;
+      }).join('');
+      hud.style.display = 'block';
+      hud.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <div style="display:flex; align-items:center; gap:4px; font-size:10px; font-weight:900; color:#7dd3fc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3.5" stroke="#38bdf8" stroke-width="2"/><circle cx="16.5" cy="9.5" r="2.8" stroke="#34d399" stroke-width="2"/><path d="M3 20C3 16.5 5.8 14 9 14C12.2 14 15 16.5 15 20" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/></svg>
+            <span>${escapeCoopText(challenge.achievement || 'Ekip Görevi')}</span>
+          </div>
+          <span style="font-size:9px; font-weight:800; color:#86efac; background:rgba(16,185,129,0.18); padding:1px 5px; border-radius:6px; flex-shrink:0;">${formatCoopRemaining(remaining)}</span>
+        </div>
+        ${rowsHtml}`;
+    }
+
     function renderCoopMissions() {
       const list = document.getElementById('coop-mission-list');
       const rooms = coopState ? Object.values(coopState.rooms || {}).filter(Boolean).slice(-5).reverse() : [];
+      updateCoopLiveHud(rooms);
       if (!rooms.length) { list.innerHTML = 'Henüz ortak görev yok.'; return; }
       list.innerHTML = rooms.map(room => {
         const challenge = room.challenge || {};
@@ -6868,6 +7271,7 @@ playSound('coin');
       initializeCoopSocial();
       updateCoopProgress();
       updateCoopBoardClock();
+      if (coopState) updateCoopLiveHud(Object.values(coopState.rooms || {}).filter(Boolean).slice(-5).reverse());
     }, 1000);
 
     // Başlangıç Yüklemesi
